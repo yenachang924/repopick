@@ -8,13 +8,19 @@ import {
   Copy,
   ExternalLink,
   FolderGit2,
+  Link2,
   Loader2,
   Sparkles,
   Star,
 } from "lucide-react";
 import { loadState, startDeckSession } from "@/lib/storage";
 import { getDomainDeck } from "@/lib/domain-decks";
-import { TASK_PRESETS } from "@/lib/task-keywords";
+import {
+  decodeSharedDeck,
+  encodeSharedDeck,
+  type SharedPickItem,
+} from "@/lib/share";
+import { extractKeywordsFromTask, TASK_PRESETS } from "@/lib/task-keywords";
 import type { RankedRepoCard } from "@/lib/types";
 
 interface KeywordEntry {
@@ -54,20 +60,50 @@ function formatElapsed(startedAt: number | null, decidedCount: number): string {
 
 export default function PicksPage() {
   const router = useRouter();
-  const [data, setData] = useState<PicksApiResponse | null>(null);
+  const [picks, setPicks] = useState<SharedPickItem[]>([]);
+  const [topKeywords, setTopKeywords] = useState<KeywordEntry[]>([]);
+  const [totalDecided, setTotalDecided] = useState(0);
   const [taskTitle, setTaskTitle] = useState("");
   const [elapsedLabel, setElapsedLabel] = useState("");
+  const [isSharedReadOnly, setIsSharedReadOnly] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copiedMd, setCopiedMd] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     const load = async () => {
       setLoading(true);
       setError(null);
       try {
+        // Check URL hash or query for shared deck
+        const hash = window.location.hash;
+        const searchParams = new URLSearchParams(window.location.search);
+        let sharedRaw = searchParams.get("share");
+        if (!sharedRaw && hash.startsWith("#share=")) {
+          sharedRaw = hash.slice("#share=".length);
+        }
+
+        if (sharedRaw) {
+          const decoded = decodeSharedDeck(sharedRaw);
+          if (decoded) {
+            setIsSharedReadOnly(true);
+            setTaskTitle(decoded.task);
+            setPicks(decoded.picks);
+            setTotalDecided(decoded.picks.length);
+            setTopKeywords([]);
+            setElapsedLabel("공유된 읽기 전용 레퍼런스 덱");
+            return;
+          }
+        }
+
         const state = loadState();
         setTaskTitle(state.task);
+        const memoMap = new Map<string, string>();
+        for (const d of state.decisions) {
+          if (d.memo) memoMap.set(d.fullName, d.memo);
+        }
+
         const res = await fetch("/api/picks", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -78,7 +114,13 @@ export default function PicksPage() {
           return;
         }
         const json = (await res.json()) as PicksApiResponse;
-        setData(json);
+        const withMemos: SharedPickItem[] = json.picks.map((p) => ({
+          ...p,
+          ...(memoMap.get(p.fullName) ? { memo: memoMap.get(p.fullName) } : {}),
+        }));
+        setPicks(withMemos);
+        setTopKeywords(json.topKeywords);
+        setTotalDecided(json.stats.totalDecided);
         setElapsedLabel(
           formatElapsed(state.startedAt, json.stats.totalDecided)
         );
@@ -92,12 +134,11 @@ export default function PicksPage() {
   }, []);
 
   const buildNotionMarkdown = () => {
-    if (!data) return "";
     const heading = taskTitle
       ? `# 레퍼런스 덱: ${taskTitle}`
-      : `# 레퍼런스 덱 (${data.picks.length}개)`;
+      : `# 레퍼런스 덱 (${picks.length}개)`;
 
-    const kwLine = data.topKeywords
+    const kwLine = topKeywords
       .map(
         (k) =>
           `\`#${k.keyword} (${k.weight >= 0 ? "+" : ""}${k.weight.toFixed(1)})\``
@@ -105,43 +146,59 @@ export default function PicksPage() {
       .join(" ");
 
     const tableHeader = [
-      "| 리포지토리 | 한 줄 요약 | 채택 근거(매칭 키워드) | Stars | 최근 업데이트 | License |",
-      "| :--- | :--- | :--- | ---: | :---: | :---: |",
+      "| 리포지토리 | 한 줄 요약 | 채택 근거 (매칭 키워드) | 채택 이유 메모 | Stars | 최근 업데이트 | License |",
+      "| :--- | :--- | :--- | :--- | ---: | :---: | :---: |",
     ];
 
-    const rows = data.picks.map((r) => {
+    const rows = picks.map((r) => {
       const safeDesc = (r.description || "-").replace(/\|/g, "\\|");
+      const safeMemo = (r.memo || "-").replace(/\|/g, "\\|");
       const matched =
         r.matchedKeywords.length > 0
           ? r.matchedKeywords.map((k) => `#${k}`).join(", ")
           : "-";
-      return `| [${r.fullName}](${r.url}) | ${safeDesc} | ${matched} | ${formatStars(
+      return `| [${r.fullName}](${r.url}) | ${safeDesc} | ${matched} | ${safeMemo} | ${formatStars(
         r.stars
       )} | ${formatDate(r.pushedAt)} | ${r.license ?? "-"} |`;
     });
 
-    return [
-      heading,
-      "",
-      elapsedLabel ? `**선별 요약:** ${elapsedLabel}` : "",
-      data.topKeywords.length > 0 ? `**키워드 프로필:** ${kwLine}` : "",
-      "",
-      ...tableHeader,
-      ...rows,
-    ]
-      .filter((line, idx) => (idx !== 2 && idx !== 3) || line !== "")
-      .join("\n");
+    const lines = [heading, ""];
+    if (elapsedLabel) lines.push(`**선별 요약:** ${elapsedLabel}`);
+    if (topKeywords.length > 0) lines.push(`**키워드 프로필:** ${kwLine}`);
+    lines.push("", ...tableHeader, ...rows);
+    return lines.join("\n");
   };
 
   const handleCopyMarkdown = async () => {
-    const md = buildNotionMarkdown();
     try {
-      await navigator.clipboard.writeText(md);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      await navigator.clipboard.writeText(buildNotionMarkdown());
+      setCopiedMd(true);
+      setTimeout(() => setCopiedMd(false), 2200);
     } catch {
       setError("클립보드 복사에 실패했습니다.");
     }
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      const encoded = encodeSharedDeck({ task: taskTitle, picks });
+      const url = `${window.location.origin}/picks#share=${encoded}`;
+      await navigator.clipboard.writeText(url);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2200);
+    } catch {
+      setError("공유 링크 복사에 실패했습니다.");
+    }
+  };
+
+  const handleStartFromSharedDeck = () => {
+    const kws = extractKeywordsFromTask(taskTitle);
+    startDeckSession(
+      taskTitle || "공유받은 레퍼런스 덱",
+      kws.length > 0 ? kws : ["opensource"],
+      picks
+    );
+    router.push("/screen");
   };
 
   if (loading) {
@@ -153,12 +210,10 @@ export default function PicksPage() {
     );
   }
 
-  if (error || !data) {
+  if (error) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <p className="text-sm text-rose-300">
-          {error ?? "데이터를 불러오지 못했습니다."}
-        </p>
+        <p className="text-sm text-rose-300">{error}</p>
         <button
           type="button"
           onClick={() => {
@@ -176,12 +231,29 @@ export default function PicksPage() {
 
   const maxAbsWeight = Math.max(
     1,
-    ...data.topKeywords.map((k) => Math.abs(k.weight))
+    ...topKeywords.map((k) => Math.abs(k.weight))
   );
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-8">
-      {/* Header with Task Title & Notion Markdown Copy */}
+      {/* Shared Read-only Banner */}
+      {isSharedReadOnly && (
+        <div className="mb-5 flex flex-col justify-between gap-3 rounded-2xl border border-indigo-500/40 bg-indigo-500/10 p-4 sm:flex-row sm:items-center">
+          <div className="text-xs text-indigo-200">
+            <strong>공유된 레퍼런스 덱 (읽기 전용)</strong> · 이 후보들로 내
+            기준에 맞춰 직접 다시 골라볼 수 있습니다.
+          </div>
+          <button
+            type="button"
+            onClick={handleStartFromSharedDeck}
+            className="shrink-0 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
+          >
+            이 덱으로 나도 골라보기
+          </button>
+        </div>
+      )}
+
+      {/* Header */}
       <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-center">
         <div className="min-w-0">
           <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
@@ -189,38 +261,54 @@ export default function PicksPage() {
           </div>
           <h1 className="mt-1 break-words text-xl font-bold text-white sm:text-2xl">
             {taskTitle || "채택한 GitHub 레퍼런스 비교표"}{" "}
-            <span className="text-emerald-400">({data.picks.length})</span>
+            <span className="text-emerald-400">({picks.length})</span>
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            {elapsedLabel || `총 ${data.stats.totalDecided}장 검토`} · 채택{" "}
-            {data.stats.yesCount}장
+            {elapsedLabel || `총 ${totalDecided}장 검토`} · 채택 {picks.length}장
           </p>
         </div>
 
-        {data.picks.length > 0 && (
-          <div className="flex shrink-0 items-center gap-2">
+        {picks.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => void handleCopyMarkdown()}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-400"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-500 px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-400"
             >
-              {copied ? (
+              {copiedMd ? (
                 <Check className="h-4 w-4 text-emerald-200" />
               ) : (
                 <Copy className="h-4 w-4" />
               )}
               Notion용 Markdown 복사
             </button>
-            {copied && (
+            {copiedMd && (
               <span className="text-xs font-semibold text-emerald-400">
                 복사됨
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => void handleCopyShareLink()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:text-white"
+            >
+              {copiedLink ? (
+                <Check className="h-4 w-4 text-emerald-400" />
+              ) : (
+                <Link2 className="h-4 w-4" />
+              )}
+              공유 링크 복사
+            </button>
+            {copiedLink && (
+              <span className="text-xs font-semibold text-emerald-400">
+                링크 복사됨
               </span>
             )}
           </div>
         )}
       </div>
 
-      {data.picks.length === 0 ? (
+      {picks.length === 0 ? (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-slate-400">
             <FolderGit2 className="h-6 w-6" />
@@ -251,14 +339,14 @@ export default function PicksPage() {
                   <tr className="border-b border-slate-800 bg-slate-950/70 text-xs text-slate-400">
                     <th className="px-4 py-3 font-semibold">리포지토리</th>
                     <th className="px-4 py-3 font-semibold">한 줄 요약</th>
-                    <th className="px-4 py-3 font-semibold">채택 근거 (매칭 키워드)</th>
+                    <th className="px-4 py-3 font-semibold">채택 근거 & 메모</th>
                     <th className="px-4 py-3 font-semibold">Stars</th>
                     <th className="px-4 py-3 font-semibold">최근 업데이트</th>
                     <th className="px-4 py-3 font-semibold">License</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80">
-                  {data.picks.map((repo) => (
+                  {picks.map((repo) => (
                     <tr
                       key={repo.fullName}
                       className="transition hover:bg-slate-800/30"
@@ -294,6 +382,11 @@ export default function PicksPage() {
                             <span className="text-xs text-slate-500">-</span>
                           )}
                         </div>
+                        {repo.memo && (
+                          <p className="mt-1.5 text-xs text-indigo-200">
+                            메모: {repo.memo}
+                          </p>
+                        )}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 align-top text-xs text-amber-300">
                         <span className="inline-flex items-center gap-1">
@@ -316,7 +409,7 @@ export default function PicksPage() {
 
           {/* Mobile Card List */}
           <div className="space-y-3 md:hidden">
-            {data.picks.map((repo) => (
+            {picks.map((repo) => (
               <article
                 key={repo.fullName}
                 className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4"
@@ -347,6 +440,11 @@ export default function PicksPage() {
                     </span>
                   ))}
                 </div>
+                {repo.memo && (
+                  <p className="mt-2 rounded-lg bg-indigo-500/10 px-2.5 py-1.5 text-xs text-indigo-200">
+                    메모: {repo.memo}
+                  </p>
+                )}
                 <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-400">
                   <span className="text-amber-300">★ {formatStars(repo.stars)}</span>
                   <span>업데이트 {formatDate(repo.pushedAt)}</span>
@@ -357,18 +455,14 @@ export default function PicksPage() {
           </div>
 
           {/* Keyword Profile */}
-          <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
-            <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
-              <Sparkles className="h-4 w-4 text-indigo-400" />
-              키워드 프로필 (Top 10)
-            </div>
-            {data.topKeywords.length === 0 ? (
-              <p className="text-xs text-slate-500">
-                아직 누적된 키워드 가중치가 없습니다.
-              </p>
-            ) : (
+          {topKeywords.length > 0 && (
+            <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+              <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
+                <Sparkles className="h-4 w-4 text-indigo-400" />
+                키워드 프로필 (Top 10)
+              </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {data.topKeywords.map((item) => {
+                {topKeywords.map((item) => {
                   const pct = Math.min(
                     100,
                     Math.round((Math.abs(item.weight) / maxAbsWeight) * 100)
@@ -404,8 +498,8 @@ export default function PicksPage() {
                   );
                 })}
               </div>
-            )}
-          </section>
+            </section>
+          )}
         </div>
       )}
     </main>

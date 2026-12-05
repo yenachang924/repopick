@@ -130,13 +130,16 @@ export function recordDecisionInState(
   state: AppStorageState,
   repo: RepoCard,
   verdict: Verdict,
-  decidedAt: string = new Date().toISOString()
+  decidedAt: string = new Date().toISOString(),
+  memo?: string
 ): AppStorageState {
   const filtered = state.decisions.filter((d) => d.fullName !== repo.fullName);
+  const cleanedMemo = memo?.trim();
   const nextDecision: Decision = {
     fullName: repo.fullName,
     verdict,
     decidedAt,
+    ...(cleanedMemo ? { memo: cleanedMemo } : {}),
   };
   const nextWeights = applyDecision(repo, verdict, state.weights);
   return {

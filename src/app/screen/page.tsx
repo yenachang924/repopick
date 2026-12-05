@@ -54,6 +54,7 @@ export default function ScreenPage() {
   const [round2Total, setRound2Total] = useState(0);
   const [round2Done, setRound2Done] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [adoptMemo, setAdoptMemo] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -146,7 +147,13 @@ export default function ScreenPage() {
 
       try {
         const current = loadState();
-        const nextState = recordDecisionInState(current, currentCard, verdict);
+        const nextState = recordDecisionInState(
+          current,
+          currentCard,
+          verdict,
+          new Date().toISOString(),
+          verdict === "yes" ? adoptMemo : undefined
+        );
         saveState(nextState);
 
         setDecidedCount(nextState.decisions.length);
@@ -157,6 +164,7 @@ export default function ScreenPage() {
           nextState.decisions.filter((d) => d.verdict === "hold").length
         );
         setFlipped(false);
+        setAdoptMemo("");
 
         const rest = cards.slice(1);
         if (round === 2) {
@@ -174,7 +182,7 @@ export default function ScreenPage() {
         setSubmitting(false);
       }
     },
-    [cards, currentCard, fetchBatch, round, submitting]
+    [adoptMemo, cards, currentCard, fetchBatch, round, submitting]
   );
 
   useEffect(() => {
@@ -456,9 +464,20 @@ export default function ScreenPage() {
             </div>
           )}
 
+          {/* Optional Adopt Memo Input */}
+          <div className="mt-6">
+            <input
+              type="text"
+              value={adoptMemo}
+              onChange={(e) => setAdoptMemo(e.target.value)}
+              placeholder="채택 이유 한 줄 (선택)"
+              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+
           {/* Round 1: 채택/보류/패스, Round 2: 채택/패스만 */}
           <div
-            className={`mt-7 grid gap-2.5 ${
+            className={`mt-3 grid gap-2.5 ${
               round === 2 ? "grid-cols-2" : "grid-cols-3"
             }`}
           >
