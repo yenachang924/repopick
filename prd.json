@@ -586,6 +586,27 @@
       "dependsOn": [
         "US-030"
       ]
+    },
+    {
+      "id": "US-032",
+      "title": "첫 카드 스와이프 안내 애니메이션",
+      "description": "모바일 터치 기기 첫 진입 시 카드 영역 위에만 2.5초간 스와이프 안내 오버레이를 표시한다.",
+      "acceptanceCriteria": [
+        "/screen 첫 카드 영역 위에만 반투명 오버레이(검정 30~40%)와 손가락 좌우 CSS 애니메이션 + \"좌우로 스와이프해서 선택해 보세요\" 문구 표시",
+        "하단 채택·보류·패스 버튼과 상단 진행 정보는 덮지 않으며 pointer-events: none 적용",
+        "화면 폭 640px 미만이고 터치 기기((pointer: coarse))일 때만 표시, 데스크톱 미표시",
+        "2.5초 후 자동 페이드아웃 또는 첫 터치/드래그/버튼 클릭 시 즉시 사라짐",
+        "localStorage(\"repopick_swipe_hint_seen\")에 try/catch로 기록해 1회만 표시",
+        "prefers-reduced-motion이면 손가락 움직임 없이 문구만 2.5초 표시 후 사라짐",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 32,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-031"
+      ]
     }
   ]
 }

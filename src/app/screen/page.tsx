@@ -67,9 +67,13 @@ export default function ScreenPage() {
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [flyOutDir, setFlyOutDir] = useState<"left" | "right" | null>(null);
+  const [showSwipeHint, setShowSwipeHint] = useState(false);
+  const [fadingSwipeHint, setFadingSwipeHint] = useState(false);
 
   const cardRef = useRef<HTMLElement | null>(null);
   const swipeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const hintCheckedRef = useRef(false);
   const pointerStateRef = useRef<{
     x: number;
     y: number;
@@ -80,9 +84,18 @@ export default function ScreenPage() {
 
   const isBusy = submitting || flyOutDir !== null;
 
+  const dismissSwipeHint = useCallback(() => {
+    for (const t of hintTimersRef.current) clearTimeout(t);
+    hintTimersRef.current = [];
+    setShowSwipeHint(false);
+    setFadingSwipeHint(false);
+  }, []);
+
   useEffect(() => {
     return () => {
       if (swipeTimerRef.current) clearTimeout(swipeTimerRef.current);
+      for (const t of hintTimersRef.current) clearTimeout(t);
+      hintTimersRef.current = [];
     };
   }, []);
 
@@ -179,8 +192,39 @@ export default function ScreenPage() {
 
   const currentCard = cards[0] ?? null;
 
+  useEffect(() => {
+    if (hintCheckedRef.current || loading || !currentCard || decidedCount > 0) {
+      return;
+    }
+    hintCheckedRef.current = true;
+    if (typeof window === "undefined" || !window.matchMedia) return;
+
+    const isMobileWidth = window.matchMedia("(max-width: 639px)").matches;
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+    if (!isMobileWidth || !isCoarsePointer) return;
+
+    try {
+      if (window.localStorage.getItem("repopick_swipe_hint_seen") === "1") {
+        return;
+      }
+      window.localStorage.setItem("repopick_swipe_hint_seen", "1");
+    } catch {
+      // Ignore storage access errors and show once in this session
+    }
+
+    setShowSwipeHint(true);
+    setFadingSwipeHint(false);
+    const fadeTimer = setTimeout(() => setFadingSwipeHint(true), 2200);
+    const hideTimer = setTimeout(() => {
+      setShowSwipeHint(false);
+      setFadingSwipeHint(false);
+    }, 2500);
+    hintTimersRef.current = [fadeTimer, hideTimer];
+  }, [currentCard, decidedCount, loading]);
+
   const handleDecision = useCallback(
     async (verdict: Verdict) => {
+      dismissSwipeHint();
       if (!currentCard || submitting) return;
       if (round === 2 && verdict === "hold") return;
 
@@ -224,10 +268,11 @@ export default function ScreenPage() {
         setSubmitting(false);
       }
     },
-    [adoptMemo, cards, currentCard, fetchBatch, round, submitting]
+    [adoptMemo, cards, currentCard, dismissSwipeHint, fetchBatch, round, submitting]
   );
 
   const handleCardPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    dismissSwipeHint();
     if (isBusy || isInteractiveTarget(e.target)) {
       pointerStateRef.current = null;
       return;
@@ -498,7 +543,10 @@ export default function ScreenPage() {
             <button
               type="button"
               disabled={isBusy}
-              onClick={() => setFlipped((prev) => !prev)}
+              onClick={() => {
+                dismissSwipeHint();
+                setFlipped((prev) => !prev);
+              }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:text-white disabled:opacity-50"
             >
               <RotateCw className="h-3.5 w-3.5" />
@@ -750,6 +798,23 @@ export default function ScreenPage() {
                 </article>
               );
             })()}
+
+            {/* First-Card Mobile Touch Swipe Hint Overlay (US-032) */}
+            {showSwipeHint && (
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center rounded-2xl bg-black/35 px-4 text-center backdrop-blur-[1px] transition-opacity duration-300 ${
+                  fadingSwipeHint ? "opacity-0" : "opacity-100"
+                }`}
+              >
+                <span className="swipe-hint-hand text-3xl" role="presentation">
+                  👆
+                </span>
+                <p className="mt-2 rounded-full bg-slate-950/80 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg">
+                  좌우로 스와이프해서 선택해 보세요
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Optional Adopt Memo Input & Action Buttons (outside card) */}

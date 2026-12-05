@@ -26,8 +26,26 @@ body {
   opacity: 1;
 }
 
+@keyframes swipeHintHand {
+  0%,
+  100% {
+    transform: translateX(-18px);
+  }
+  50% {
+    transform: translateX(18px);
+  }
+}
+
+.swipe-hint-hand {
+  display: inline-block;
+  animation: swipeHintHand 1.1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flashcard-panel {
     transition: none;
+  }
+  .swipe-hint-hand {
+    animation: none;
   }
 }
