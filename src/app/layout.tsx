@@ -3,9 +3,9 @@ import Header from "@/components/Header";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "RepoPick — GitHub Repo 개인화 카드 스크리닝",
+  title: "RepoPick — 작업에 필요한 레퍼런스만 골라내는 카드 덱",
   description:
-    "GitHub 리포지토리를 카드 한 장씩 Yes/No로 스크리닝하고, 키워드 가중치 DB 기반으로 개인화된 추천 목록을 만드세요.",
+    "과제에 맞는 GitHub 리포지토리를 플래시카드로 비교하고 채택·보류·패스로 정리해 나만의 레퍼런스 덱을 만드세요.",
 };
 
 export default function RootLayout({

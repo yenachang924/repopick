@@ -326,7 +326,7 @@ export default function PicksPage() {
             onClick={() => router.push("/screen")}
             className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400"
           >
-            카드 스크리닝으로 이동
+            카드 고르기로 이동
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

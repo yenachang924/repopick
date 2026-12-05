@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { FolderGit2, Layers, Sparkles } from "lucide-react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "온보딩", icon: Sparkles },
-  { href: "/screen", label: "스크리닝", icon: Layers },
-  { href: "/picks", label: "추천 결과", icon: FolderGit2 },
+  { href: "/", label: "과제 입력", icon: Sparkles },
+  { href: "/screen", label: "카드 고르기", icon: Layers },
+  { href: "/picks", label: "레퍼런스 덱", icon: FolderGit2 },
 ];
 
 export default function Header() {
@@ -25,7 +25,7 @@ export default function Header() {
               RepoPick
             </div>
             <div className="hidden text-[11px] text-slate-400 sm:block">
-              Git Repo 카드 스크리닝
+              작업에 필요한 레퍼런스만 골라내는 카드 덱
             </div>
           </div>
         </Link>
