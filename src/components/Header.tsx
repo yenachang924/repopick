@@ -16,35 +16,35 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-[#090d16]/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-500 text-white shadow-md shadow-indigo-500/20">
             <Sparkles className="h-4 w-4" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="text-sm font-bold tracking-tight text-white">
               RepoPick
             </div>
-            <div className="text-[11px] text-slate-400">
+            <div className="hidden text-[11px] text-slate-400 sm:block">
               Git Repo 카드 스크리닝
             </div>
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-900/80 p-1">
+        <nav className="flex items-center gap-0.5 rounded-xl border border-slate-800 bg-slate-900/80 p-1 sm:gap-1">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
               <Link
                 key={href}
                 href={href}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3 sm:text-xs ${
                   active
                     ? "bg-indigo-500 text-white shadow-sm"
                     : "text-slate-400 hover:text-white"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span>{label}</span>
               </Link>
             );
           })}

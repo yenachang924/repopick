@@ -4,6 +4,12 @@
   color-scheme: dark;
 }
 
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 body {
   background-color: #090d16;
   color: #e2e8f0;

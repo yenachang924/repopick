@@ -12,7 +12,9 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import { loadState } from "@/lib/storage";
+import { loadState, startDeckSession } from "@/lib/storage";
+import { getDomainDeck } from "@/lib/domain-decks";
+import { TASK_PRESETS } from "@/lib/task-keywords";
 import type { RankedRepoCard } from "@/lib/types";
 
 interface KeywordEntry {
@@ -157,6 +159,17 @@ export default function PicksPage() {
         <p className="text-sm text-rose-300">
           {error ?? "데이터를 불러오지 못했습니다."}
         </p>
+        <button
+          type="button"
+          onClick={() => {
+            const quant = TASK_PRESETS[0];
+            startDeckSession(quant.task, quant.keywords, getDomainDeck("quant"));
+            router.push("/screen");
+          }}
+          className="mt-4 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+        >
+          예시 덱으로 계속하기
+        </button>
       </main>
     );
   }

@@ -17,8 +17,11 @@ import {
   loadState,
   recordDecisionInState,
   saveState,
+  startDeckSession,
   upsertReposInState,
 } from "@/lib/storage";
+import { getDomainDeck } from "@/lib/domain-decks";
+import { TASK_PRESETS } from "@/lib/task-keywords";
 import { matchedKeywordsOf, rankRepos, scoreRepo } from "@/lib/scoring";
 import { getLicenseBadge, isStaleOrArchived } from "@/lib/repo-badges";
 import type { RankedRepoCard, Verdict } from "@/lib/types";
@@ -256,8 +259,24 @@ export default function ScreenPage() {
       </div>
 
       {error && (
-        <div className="mb-4 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
-          {error}
+        <div
+          role="alert"
+          className="mb-4 space-y-2.5 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200"
+        >
+          <div>{error}</div>
+          <button
+            type="button"
+            onClick={() => {
+              const quant = TASK_PRESETS[0];
+              startDeckSession(quant.task, quant.keywords, getDomainDeck("quant"));
+              setRound(1);
+              setError(null);
+              void fetchBatch();
+            }}
+            className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+          >
+            예시 덱으로 계속하기
+          </button>
         </div>
       )}
 
