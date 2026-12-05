@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import fixtureRepos from "@/lib/fixtures/repos.json";
 import { getDomainDeck } from "@/lib/domain-decks";
+import { extractRepoFullNames } from "@/lib/repo-parser";
 import { startDeckSession } from "@/lib/storage";
 import {
   detectPresetId,
@@ -17,6 +18,9 @@ import type { RepoCard } from "@/lib/types";
 export default function OnboardingPage() {
   const router = useRouter();
   const [taskInput, setTaskInput] = useState("");
+  const [verifyInput, setVerifyInput] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [verifyError, setVerifyError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,6 +41,80 @@ export default function OnboardingPage() {
   const handleSelectPreset = (preset: TaskPreset) => {
     setTaskInput(preset.task);
     setError(null);
+  };
+
+  const handleVerifyFixtureDemo = () => {
+    const quant = getDomainDeck("quant").slice(0, 4);
+    const missingFake: RepoCard[] = [
+      {
+        fullName: "ghost-quant/auto-alpha-999",
+        description:
+          "GitHub에서 찾을 수 없는 리포지토리입니다. AI 환각이거나 삭제된 저장소일 수 있습니다.",
+        stars: 0,
+        language: null,
+        topics: [],
+        url: "https://github.com/ghost-quant/auto-alpha-999",
+        pushedAt: null,
+        license: null,
+        archived: false,
+        missing: true,
+      },
+      {
+        fullName: "ai-hallucination/super-backtester-pro",
+        description:
+          "GitHub에서 찾을 수 없는 리포지토리입니다. AI 환각이거나 삭제된 저장소일 수 있습니다.",
+        stars: 0,
+        language: null,
+        topics: [],
+        url: "https://github.com/ai-hallucination/super-backtester-pro",
+        pushedAt: null,
+        license: null,
+        archived: false,
+        missing: true,
+      },
+    ];
+    startDeckSession(
+      "AI 추천 목록 실존·관리 상태 검증 예시",
+      ["quant", "python", "backtesting"],
+      [missingFake[0], ...quant, missingFake[1]]
+    );
+    router.push("/screen");
+  };
+
+  const handleVerifySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVerifyError(null);
+    const names = extractRepoFullNames(verifyInput);
+    if (names.length === 0) {
+      setVerifyError(
+        "owner/repo 형식이나 github.com URL을 1개 이상 붙여넣어 주세요."
+      );
+      return;
+    }
+
+    setVerifying(true);
+    try {
+      const res = await fetch("/api/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: verifyInput }),
+      });
+      const data = (await res.json()) as { error?: string; repos?: RepoCard[] };
+      if (!res.ok || !data.repos) {
+        setVerifyError(data.error ?? "목록 검증 중 오류가 발생했습니다.");
+        return;
+      }
+      startDeckSession(
+        `붙여넣은 추천 목록 검증 (${data.repos.length}개)`,
+        ["verify"],
+        data.repos
+      );
+      router.push("/screen");
+    } catch {
+      setVerifyError("네트워크 오류가 발생했습니다. 예시 목록으로 체험해보세요.");
+    } finally {
+      setVerifying(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -224,6 +302,74 @@ export default function OnboardingPage() {
             </>
           )}
         </button>
+      </form>
+
+      {/* Pasted Repo List Verification Mode (US-021) */}
+      <form
+        onSubmit={handleVerifySubmit}
+        className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-xl"
+      >
+        <div className="flex items-center gap-2 text-sm font-semibold text-white">
+          <ShieldCheck className="h-4 w-4 text-emerald-400" />
+          AI·블로그 추천 목록 실존 검증
+        </div>
+        <p className="mt-1 text-xs text-slate-400">
+          ChatGPT나 블로그가 추천한 레포 목록을 붙여넣으면 실제 존재 여부와 관리
+          중단 상태를 확인해 플래시카드 덱으로 만들어줍니다.
+        </p>
+
+        <textarea
+          rows={3}
+          value={verifyInput}
+          onChange={(e) => {
+            setVerifyInput(e.target.value);
+            if (verifyError) setVerifyError(null);
+          }}
+          placeholder="AI나 블로그가 추천한 레포 목록을 붙여넣으세요 (예: microsoft/qlib, github.com/kernc/backtesting.py)"
+          disabled={verifying}
+          className="mt-3 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+        />
+
+        {verifyError && (
+          <div
+            role="alert"
+            className="mt-3 space-y-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
+          >
+            <div>{verifyError}</div>
+            <button
+              type="button"
+              onClick={handleVerifyFixtureDemo}
+              className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400"
+            >
+              예시 덱으로 계속하기
+            </button>
+          </div>
+        )}
+
+        <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+          <button
+            type="submit"
+            disabled={verifying || verifyInput.trim().length === 0}
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {verifying ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                GitHub 실존 여부 확인 중...
+              </>
+            ) : (
+              "붙여넣은 목록 검증하기"
+            )}
+          </button>
+          <button
+            type="button"
+            disabled={verifying}
+            onClick={handleVerifyFixtureDemo}
+            className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-xs font-semibold text-slate-200 transition hover:border-emerald-400 hover:text-white"
+          >
+            예시 목록으로 검증해보기
+          </button>
+        </div>
       </form>
     </main>
   );

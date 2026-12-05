@@ -353,6 +353,11 @@ export default function ScreenPage() {
 
           {!flipped ? (
             <div>
+              {currentCard.missing && (
+                <div className="mb-3 inline-flex items-center rounded-full border border-rose-500/60 bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200">
+                  존재하지 않음
+                </div>
+              )}
               <h1 className="break-all text-2xl font-bold tracking-tight text-white">
                 {currentCard.fullName}
               </h1>
