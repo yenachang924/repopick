@@ -17,13 +17,47 @@ body {
     "Noto Sans KR", sans-serif;
 }
 
+@keyframes cardEnter {
+  0% {
+    transform: translateY(8px) scale(0.97);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.flashcard-perspective {
+  perspective: 1000px;
+}
+
 .flashcard-panel {
-  transition: transform 220ms ease, opacity 220ms ease;
+  transition: transform 220ms ease-out, opacity 220ms ease-out;
 }
 
 .flashcard-panel-enter {
-  transform: translateY(0) scale(1);
-  opacity: 1;
+  animation: cardEnter 200ms ease-out;
+}
+
+.flashcard-flip-inner {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 240ms ease-out;
+}
+
+.flashcard-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flashcard-face-back {
+  transform: rotateY(180deg);
 }
 
 @keyframes swipeHintHand {
@@ -42,9 +76,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .flashcard-panel {
+  .flashcard-panel,
+  .flashcard-flip-inner {
     transition: none;
   }
+  .flashcard-panel-enter,
   .swipe-hint-hand {
     animation: none;
   }

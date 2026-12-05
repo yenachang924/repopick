@@ -547,7 +547,7 @@ export default function ScreenPage() {
                 dismissSwipeHint();
                 setFlipped((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition-transform duration-100 hover:border-indigo-400 hover:text-white active:scale-[0.97] disabled:opacity-50"
             >
               <RotateCw className="h-3.5 w-3.5" />
               뒤집기
@@ -555,7 +555,7 @@ export default function ScreenPage() {
           </div>
 
           {/* Card Stack Wrapper (next card peeks behind at scale 0.95) */}
-          <div className="relative flex flex-col max-sm:min-h-0 max-sm:flex-1">
+          <div className="flashcard-perspective relative flex flex-col max-sm:min-h-0 max-sm:flex-1">
             {cards[1] && (
               <div
                 aria-hidden="true"
@@ -590,6 +590,7 @@ export default function ScreenPage() {
 
               return (
                 <article
+                  key={currentCard.fullName}
                   ref={cardRef}
                   onPointerDown={handleCardPointerDown}
                   onPointerMove={handleCardPointerMove}
@@ -630,14 +631,16 @@ export default function ScreenPage() {
                   )}
 
                   <div
-                    className={
-                      flipped
-                        ? "min-h-0 flex-1 overflow-y-auto touch-pan-y pr-0.5"
-                        : "min-h-0 flex-1 overflow-y-auto"
-                    }
+                    className={`flashcard-flip-inner min-h-0 flex-1 ${
+                      flipped ? "is-flipped" : ""
+                    }`}
                   >
-            {!flipped ? (
-            <div>
+                    <div
+                      aria-hidden={flipped}
+                      className={`flashcard-face min-h-0 overflow-y-auto ${
+                        flipped ? "pointer-events-none" : ""
+                      }`}
+                    >
               {currentCard.missing && (
                 <div className="mb-3 inline-flex items-center rounded-full border border-rose-500/60 bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200">
                   존재하지 않음
@@ -676,9 +679,14 @@ export default function ScreenPage() {
                   )}
                 </div>
               </div>
-            </div>
-          ) : (
-            <div className="space-y-4">
+                    </div>
+
+                    <div
+                      aria-hidden={!flipped}
+                      className={`flashcard-face flashcard-face-back min-h-0 space-y-4 overflow-y-auto touch-pan-y pr-0.5 ${
+                        !flipped ? "pointer-events-none" : ""
+                      }`}
+                    >
               <div className="flex items-center justify-between gap-2">
                 <h2 className="break-all text-lg font-bold text-white">
                   {currentCard.fullName}
@@ -788,9 +796,8 @@ export default function ScreenPage() {
                   </div>
                 );
               })()}
-            </div>
-          )}
-            </div>
+                    </div>
+                  </div>
 
             <p className="mt-3 shrink-0 text-center text-[11px] text-slate-500 sm:mt-5">
               탭해서 뒤집기 · 좌우로 넘겨서 선택
@@ -837,7 +844,7 @@ export default function ScreenPage() {
                 type="button"
                 disabled={isBusy}
                 onClick={() => void handleDecision("no")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 py-3 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-100 disabled:opacity-50 sm:py-3.5"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 py-3 text-sm font-semibold text-rose-300 transition-transform duration-100 hover:bg-rose-500/20 hover:text-rose-100 active:scale-[0.97] disabled:opacity-50 sm:py-3.5"
               >
                 <X className="h-4 w-4" />
                 패스
@@ -847,7 +854,7 @@ export default function ScreenPage() {
                   type="button"
                   disabled={isBusy}
                   onClick={() => void handleDecision("hold")}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 py-3 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 hover:text-amber-100 disabled:opacity-50 sm:py-3.5"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 py-3 text-sm font-semibold text-amber-200 transition-transform duration-100 hover:bg-amber-500/20 hover:text-amber-100 active:scale-[0.97] disabled:opacity-50 sm:py-3.5"
                 >
                   <Clock className="h-4 w-4" />
                   보류
@@ -857,7 +864,7 @@ export default function ScreenPage() {
                 type="button"
                 disabled={isBusy}
                 onClick={() => void handleDecision("yes")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/20 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/30 hover:text-white disabled:opacity-50 sm:py-3.5"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/20 py-3 text-sm font-semibold text-emerald-200 transition-transform duration-100 hover:bg-emerald-500/30 hover:text-white active:scale-[0.97] disabled:opacity-50 sm:py-3.5"
               >
                 <Check className="h-4 w-4" />
                 채택

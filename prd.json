@@ -607,6 +607,25 @@
       "dependsOn": [
         "US-031"
       ]
+    },
+    {
+      "id": "US-033",
+      "title": "플래시카드 모션 다듬기 (/screen)",
+      "description": "CSS와 className만으로 3D rotateY 뒤집기, 다음 카드 등장 모션, 버튼 누름 반응을 다듬는다.",
+      "acceptanceCriteria": [
+        "카드에 perspective(1000px)와 rotateY 3D 회전(200~250ms, ease-out), 앞/뒷면 backface-visibility: hidden 적용",
+        "다음 카드 등장: 아래에서 8px 올라오며 opacity 0->1, scale 0.97->1 (180~220ms)",
+        "채택·보류·패스·뒤집기 버튼에 active scale 0.97 (100ms)",
+        "prefers-reduced-motion: reduce 시 모든 모션 비활성화",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 33,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-032"
+      ]
     }
   ]
 }
