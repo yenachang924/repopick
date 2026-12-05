@@ -1,16 +1,424 @@
 {
   "name": "RepoPick",
   "branchName": "ralph/repo-card-screening",
-  "description": "문제정의: GitHub repo 정보가 너무 많아 개인에게 맞는 repo를 고르기 어렵다. 해결: repo를 카드 한 장씩 보여주고 Yes/No로 screening하면 카드의 핵심 키워드(topics, language)가 DB에 쌓여 개인화 프로필이 되고, 이 프로필로 다음 카드와 최종 추천 목록을 랭킹한다. 대상: git 기반 정보가 필요한 유저. Input: 관심 키워드 + 카드별 Yes/No. Output: 개인화된 repo 추천 목록 + 키워드 프로필. 하지 말 것: 로그인, LLM 호출, STT, Notion 연동, 배포, 모바일 앱, 다중 유저, 스택 변경. 스택 고정: Next.js(App Router) + TypeScript + Tailwind + better-sqlite3 + vitest. 모든 스토리 공통: 끝나면 npm run typecheck, lint, test, build 통과 후 git add -A && git commit && git push origin HEAD.",
+  "description": "문제정의: GitHub repo 정보가 너무 많아 개인에게 맞는 repo를 고르기 어렵다. 해결: repo를 카드 한 장씩 보여주고 Yes/No로 screening하면 카드의 핵심 키워드(topics, language)가 DB에 쌓여 개인화 프로필이 되고, 이 프로필로 다음 카드와 최종 추천 목록을 랭킹한다. 대상: git 기반 정보가 필요한 유저. Input: 관심 키워드 + 카드별 Yes/No. Output: 개인화된 repo 추천 목록 + 키워드 프로필. 하지 말 것: 로그인, LLM 호출, STT, Notion API 연동(Markdown 복사는 허용), 모바일 앱, 다중 유저, 스택 변경. 스택 고정: Next.js(App Router) + TypeScript + Tailwind + localStorage(브라우저 상태, US-010부터 better-sqlite3 제거) + vitest. 모든 스토리 공통: 끝나면 npm run typecheck, lint, test, build 통과 후 git add -A && git commit && git push origin HEAD. [2사이클 추가] 목표: 배포 URL에서 심사 로봇이 3단계를 통과하는 연구·공부용 레퍼런스 플래시카드. 정확한 버튼 문구: \"예시 과제로 체험하기\", \"뒤집기\", \"채택\", \"보류\", \"패스\", \"레퍼런스 덱 보기\", \"Notion용 Markdown 복사\". 클릭 요소는 <button>/<a>만, 모든 input/textarea에 placeholder, select·파일 업로드·새 탭·로그인 금지.",
   "userStories": [
-    {"id":"US-001","title":"Scaffold와 scope 문서","description":"Next.js + TypeScript + Tailwind 프로젝트 생성, 범위 고정.","acceptanceCriteria":["Next.js App Router + TypeScript + Tailwind 프로젝트가 루트에 생성됨","package.json에 typecheck(tsc --noEmit), lint, test(vitest run), build 스크립트 존재","docs/SCOPE.md에 문제정의 / 해야 할 것 / 하지 말아야 할 것 / MVP 작성","gitignore에 node_modules, .next, data/.db, .env 포함","typecheck, lint, build 통과","commit 후 git push origin HEAD 완료"],"priority":1,"passes":true,"notes":"","dependsOn":[]},
-    {"id":"US-002","title":"타입과 SQLite 저장 계층","description":"RepoCard 타입과 repos / decisions / keyword_weights 테이블.","acceptanceCriteria":["src/lib/types.ts에 RepoCard(fullName, description, stars, language, topics[], url), Decision(fullName, verdict yes|no, decidedAt) 정의","src/lib/db.ts가 data/app.db에 repos, decisions, keyword_weights(keyword PK, weight REAL) 테이블을 없으면 생성","upsertRepo, saveDecision, getDecisions, getWeights, bumpWeight 함수 제공","in-memory DB 기반 vitest 테스트 통과","typecheck, lint, test 통과","commit 후 git push origin HEAD 완료"],"priority":2,"passes":true,"notes":"","dependsOn":["US-001"]},
-    {"id":"US-003","title":"GitHub 검색 클라이언트","description":"키워드로 GitHub Search API를 호출해 RepoCard 배열로 변환.","acceptanceCriteria":["src/lib/github.ts의 searchRepos(keywords, perPage=30)가 /search/repositories를 stars 내림차순으로 호출해 RepoCard[] 반환","GITHUB_TOKEN이 있으면 Authorization 헤더에 사용, 없어도 동작","403/429 또는 네트워크 실패 시 src/lib/fixtures/repos.json(repo 20개)로 fallback","fetch를 mock한 vitest 테스트로 매핑과 fallback 검증","토큰 값이 코드나 커밋에 없음","typecheck, lint, test 통과","commit 후 git push origin HEAD 완료"],"priority":3,"passes":true,"notes":"","dependsOn":["US-002"]},
-    {"id":"US-004","title":"개인화 scoring 모듈","description":"Yes/No를 키워드 가중치로 바꾸고 repo 점수를 계산하는 순수 함수.","acceptanceCriteria":["src/lib/scoring.ts에 keywordsOf(repo): topics + language 소문자 정규화","applyDecision: yes면 키워드마다 +1.0, no면 -0.5","scoreRepo(repo, weights): 매칭 키워드 가중치 합","rankRepos(repos, weights): 점수 내림차순, 동점이면 stars 내림차순","4개 함수 vitest 테스트 통과","typecheck, lint, test 통과","commit 후 git push origin HEAD 완료"],"priority":4,"passes":true,"notes":"LLM 금지, 규칙 기반만","dependsOn":["US-002"]},
-    {"id":"US-005","title":"API routes","description":"profile, cards, decision API.","acceptanceCriteria":["POST /api/profile: {keywords: string[]}를 받아 가중치 +1.0 seed, searchRepos 결과를 repos에 upsert","GET /api/cards?limit=10: 미결정 repo를 rankRepos 순으로 반환, 카드마다 matchedKeywords 포함","POST /api/decision: {fullName, verdict} 저장 후 가중치 갱신","잘못된 입력은 400 반환","typecheck, lint, build 통과","commit 후 git push origin HEAD 완료"],"priority":5,"passes":true,"notes":"","dependsOn":["US-003","US-004"]},
-    {"id":"US-006","title":"Onboarding 화면","description":"첫 화면에서 관심 키워드 입력.","acceptanceCriteria":["/ 페이지에 쉼표 구분 키워드 입력창과 시작 버튼","제출 시 POST /api/profile 호출 후 /screen 이동","빈 입력은 제출 불가, 안내 문구 표시","로딩과 에러 상태 표시","typecheck, lint, build 통과","commit 후 git push origin HEAD 완료"],"priority":6,"passes":true,"notes":"","dependsOn":["US-005"]},
-    {"id":"US-007","title":"카드 screening 화면","description":"repo 카드를 한 장씩 보여주고 Yes/No로 넘김.","acceptanceCriteria":["/screen이 GET /api/cards로 받아 한 번에 한 장 표시","카드에 이름, 설명, stars, language, 키워드 chip 표시, matchedKeywords 강조","Yes/No 버튼과 좌우 화살표 키로 결정, POST /api/decision 후 다음 카드","카드 소진 시 다음 batch 요청, 없으면 /picks 링크","상단에 결정한 카드 수와 /picks 링크","typecheck, lint, build 통과","commit 후 git push origin HEAD 완료"],"priority":7,"passes":true,"notes":"","dependsOn":["US-005"]},
-    {"id":"US-008","title":"Output 화면","description":"추천 목록과 키워드 프로필.","acceptanceCriteria":["GET /api/picks가 Yes한 repo를 점수 내림차순으로, 가중치 상위 10개 키워드와 함께 반환","/picks에 추천 repo 목록(이름, 설명, 점수, 링크)과 키워드 프로필 표시","Markdown 복사 버튼","Yes가 없으면 빈 상태 안내와 /screen 링크","typecheck, lint, build 통과","commit 후 git push origin HEAD 완료"],"priority":8,"passes":true,"notes":"","dependsOn":["US-007"]},
-    {"id":"US-009","title":"데모 준비와 README","description":"발표에서 바로 돌릴 수 있게 마무리.","acceptanceCriteria":["npm run reset이 data/app.db 초기화","README.md에 문제정의, 사용 흐름, 실행 방법, GITHUB_TOKEN 설정, 2분 데모 시나리오","헤더에 /, /screen, /picks 이동 링크","typecheck, lint, test, build 모두 통과","commit 후 git push origin HEAD 완료"],"priority":9,"passes":true,"notes":"","dependsOn":["US-006","US-008"]}
+    {
+      "id": "US-001",
+      "title": "Scaffold와 scope 문서",
+      "description": "Next.js + TypeScript + Tailwind 프로젝트 생성, 범위 고정.",
+      "acceptanceCriteria": [
+        "Next.js App Router + TypeScript + Tailwind 프로젝트가 루트에 생성됨",
+        "package.json에 typecheck(tsc --noEmit), lint, test(vitest run), build 스크립트 존재",
+        "docs/SCOPE.md에 문제정의 / 해야 할 것 / 하지 말아야 할 것 / MVP 작성",
+        "gitignore에 node_modules, .next, data/.db, .env 포함",
+        "typecheck, lint, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 1,
+      "passes": true,
+      "notes": "",
+      "dependsOn": []
+    },
+    {
+      "id": "US-002",
+      "title": "타입과 SQLite 저장 계층",
+      "description": "RepoCard 타입과 repos / decisions / keyword_weights 테이블.",
+      "acceptanceCriteria": [
+        "src/lib/types.ts에 RepoCard(fullName, description, stars, language, topics[], url), Decision(fullName, verdict yes|no, decidedAt) 정의",
+        "src/lib/db.ts가 data/app.db에 repos, decisions, keyword_weights(keyword PK, weight REAL) 테이블을 없으면 생성",
+        "upsertRepo, saveDecision, getDecisions, getWeights, bumpWeight 함수 제공",
+        "in-memory DB 기반 vitest 테스트 통과",
+        "typecheck, lint, test 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 2,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-001"
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "GitHub 검색 클라이언트",
+      "description": "키워드로 GitHub Search API를 호출해 RepoCard 배열로 변환.",
+      "acceptanceCriteria": [
+        "src/lib/github.ts의 searchRepos(keywords, perPage=30)가 /search/repositories를 stars 내림차순으로 호출해 RepoCard[] 반환",
+        "GITHUB_TOKEN이 있으면 Authorization 헤더에 사용, 없어도 동작",
+        "403/429 또는 네트워크 실패 시 src/lib/fixtures/repos.json(repo 20개)로 fallback",
+        "fetch를 mock한 vitest 테스트로 매핑과 fallback 검증",
+        "토큰 값이 코드나 커밋에 없음",
+        "typecheck, lint, test 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 3,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-002"
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "개인화 scoring 모듈",
+      "description": "Yes/No를 키워드 가중치로 바꾸고 repo 점수를 계산하는 순수 함수.",
+      "acceptanceCriteria": [
+        "src/lib/scoring.ts에 keywordsOf(repo): topics + language 소문자 정규화",
+        "applyDecision: yes면 키워드마다 +1.0, no면 -0.5",
+        "scoreRepo(repo, weights): 매칭 키워드 가중치 합",
+        "rankRepos(repos, weights): 점수 내림차순, 동점이면 stars 내림차순",
+        "4개 함수 vitest 테스트 통과",
+        "typecheck, lint, test 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 4,
+      "passes": true,
+      "notes": "LLM 금지, 규칙 기반만",
+      "dependsOn": [
+        "US-002"
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "API routes",
+      "description": "profile, cards, decision API.",
+      "acceptanceCriteria": [
+        "POST /api/profile: {keywords: string[]}를 받아 가중치 +1.0 seed, searchRepos 결과를 repos에 upsert",
+        "GET /api/cards?limit=10: 미결정 repo를 rankRepos 순으로 반환, 카드마다 matchedKeywords 포함",
+        "POST /api/decision: {fullName, verdict} 저장 후 가중치 갱신",
+        "잘못된 입력은 400 반환",
+        "typecheck, lint, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 5,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-003",
+        "US-004"
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Onboarding 화면",
+      "description": "첫 화면에서 관심 키워드 입력.",
+      "acceptanceCriteria": [
+        "/ 페이지에 쉼표 구분 키워드 입력창과 시작 버튼",
+        "제출 시 POST /api/profile 호출 후 /screen 이동",
+        "빈 입력은 제출 불가, 안내 문구 표시",
+        "로딩과 에러 상태 표시",
+        "typecheck, lint, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 6,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-005"
+      ]
+    },
+    {
+      "id": "US-007",
+      "title": "카드 screening 화면",
+      "description": "repo 카드를 한 장씩 보여주고 Yes/No로 넘김.",
+      "acceptanceCriteria": [
+        "/screen이 GET /api/cards로 받아 한 번에 한 장 표시",
+        "카드에 이름, 설명, stars, language, 키워드 chip 표시, matchedKeywords 강조",
+        "Yes/No 버튼과 좌우 화살표 키로 결정, POST /api/decision 후 다음 카드",
+        "카드 소진 시 다음 batch 요청, 없으면 /picks 링크",
+        "상단에 결정한 카드 수와 /picks 링크",
+        "typecheck, lint, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 7,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-005"
+      ]
+    },
+    {
+      "id": "US-008",
+      "title": "Output 화면",
+      "description": "추천 목록과 키워드 프로필.",
+      "acceptanceCriteria": [
+        "GET /api/picks가 Yes한 repo를 점수 내림차순으로, 가중치 상위 10개 키워드와 함께 반환",
+        "/picks에 추천 repo 목록(이름, 설명, 점수, 링크)과 키워드 프로필 표시",
+        "Markdown 복사 버튼",
+        "Yes가 없으면 빈 상태 안내와 /screen 링크",
+        "typecheck, lint, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 8,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-007"
+      ]
+    },
+    {
+      "id": "US-009",
+      "title": "데모 준비와 README",
+      "description": "발표에서 바로 돌릴 수 있게 마무리.",
+      "acceptanceCriteria": [
+        "npm run reset이 data/app.db 초기화",
+        "README.md에 문제정의, 사용 흐름, 실행 방법, GITHUB_TOKEN 설정, 2분 데모 시나리오",
+        "헤더에 /, /screen, /picks 이동 링크",
+        "typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 9,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-006",
+        "US-008"
+      ]
+    },
+    {
+      "id": "US-010",
+      "title": "결정 상태를 브라우저로 이동 (배포 대비)",
+      "description": "서버 SQLite 없이 배포 환경(Vercel)에서 동작하도록 세션 상태를 localStorage로 옮긴다.",
+      "acceptanceCriteria": [
+        "결정(verdict)과 키워드 가중치를 localStorage에 저장, 새로고침 후에도 유지",
+        "카드 랭킹 API는 요청 body의 weights와 decided 목록만으로 계산하는 stateless 방식 (서버 파일 쓰기 없음)",
+        "better-sqlite3 의존성과 data/app.db 사용 코드 제거, 관련 테스트를 새 구조에 맞게 교체",
+        "GITHUB_TOKEN이 없거나 GitHub API 실패 시 fixture로 동작",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-009"
+      ]
+    },
+    {
+      "id": "US-011",
+      "title": "과제 기반 시작 + 예시 체험 버튼",
+      "description": "관심 키워드 대신 지금 하려는 작업을 입력해 시작한다.",
+      "acceptanceCriteria": [
+        "/ 의 첫 인터랙티브 요소로 <button>예시 과제로 체험하기</button>, 클릭 시 퀀트 예시 과제로 즉시 /screen 이동 (외부 API 호출 없이)",
+        "과제 입력 textarea placeholder: 예: 내 Next.js 앱에 PDF 표 추출 기능 붙이기",
+        "프리셋 <button> 3개: 퀀트 리서치(논문 속 팩터 전략을 백테스트할 파이썬 레퍼런스 찾기), 백엔드 공부(Node/Python 백엔드에 JWT 인증 붙이는 예제 레포 찾기), 데이터 시각화(웹에서 헬스 데이터 시계열 차트를 그릴 라이브러리 고르기)",
+        "과제 문장에서 규칙 기반(사전 매칭) 키워드 추출, LLM 호출 없음",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-010"
+      ]
+    },
+    {
+      "id": "US-012",
+      "title": "플래시카드: 앞/뒤 뒤집기 + 3갈래 분류",
+      "description": "카드를 뒤집어 근거를 보고 채택/보류/패스로 분류한다.",
+      "acceptanceCriteria": [
+        "앞면: repo 이름, 한 줄 설명, 키워드 chip(과제와 매칭된 것 강조)",
+        "<button>뒤집기</button> 클릭 시 뒷면: 추천 근거(매칭 키워드, 점수), stars, 최근 업데이트, license, git clone 명령",
+        "애니메이션은 transform/opacity만, prefers-reduced-motion 존중",
+        "<button>채택</button> <button>보류</button> <button>패스</button>, 좌우 화살표 키는 보조",
+        "상단 진행 바 \"N장 중 M장\"",
+        "핵심 흐름에 target=_blank 링크 불필요",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 12,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-011"
+      ]
+    },
+    {
+      "id": "US-013",
+      "title": "보류 카드 2라운드",
+      "description": "보류한 카드만 다시 보여줘 최종 결정을 내리게 한다.",
+      "acceptanceCriteria": [
+        "1라운드 종료 시 보류 카드가 있으면 <button>보류 카드 다시 보기</button>",
+        "2라운드에서는 채택/패스만",
+        "카드 화면 상단에 항상 <button>레퍼런스 덱 보기</button> (채택 1개 이상이면 활성)",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 13,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-012"
+      ]
+    },
+    {
+      "id": "US-014",
+      "title": "레퍼런스 덱 결과 화면",
+      "description": "과제별 채택 레포 비교표와 Notion용 Markdown.",
+      "acceptanceCriteria": [
+        "과제 제목 + 채택 레포 비교표(이름, 한 줄 요약, 매칭 키워드, stars, 최근 업데이트, license)",
+        "레포별 채택 근거(매칭 키워드) 표시",
+        "<button>Notion용 Markdown 복사</button> 클릭 시 클립보드 복사 + \"복사됨\" 표시",
+        "채택 0개면 빈 상태 안내와 /screen 이동 버튼",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 14,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-013"
+      ]
+    },
+    {
+      "id": "US-015",
+      "title": "도메인별 예시 덱 fixture",
+      "description": "프리셋 3개 각각 실제 레포 8~12장 덱.",
+      "acceptanceCriteria": [
+        "퀀트: microsoft/qlib, kernc/backtesting.py, polakowo/vectorbt, quantopian/zipline, AI4Finance-Foundation/FinRL, ranaroussi/yfinance, sharebook-kr/pykrx, FinanceData/FinanceDataReader",
+        "백엔드: fastapi/fastapi, nestjs/nest, expressjs/express, fastapi/full-stack-fastapi-template, goldbergyoni/nodebestpractices, donnemartin/system-design-primer",
+        "시각화: d3/d3, vega/vega-lite, plotly/plotly.js, apache/echarts, observablehq/plot, recharts/recharts",
+        "stars, pushed_at, license, archived는 scripts/snapshot-fixtures.mjs로 GitHub API에서 받아 JSON 저장. 값을 지어내지 않음, 실패한 레포는 제외",
+        "archived이거나 1년 이상 미업데이트면 뒷면에 \"관리 중단\" 배지",
+        "라이선스 판정 배지: MIT/Apache-2.0/BSD는 \"업무 사용 무난\", GPL/AGPL은 \"라이선스 확인 필요\", 없음은 \"라이선스 없음\"",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 15,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-011"
+      ]
+    },
+    {
+      "id": "US-016",
+      "title": "선별 소요 시간 표시",
+      "description": "측정 근거용.",
+      "acceptanceCriteria": [
+        "덱 시작 시각을 저장해 레퍼런스 덱 화면에 \"카드 N장 · M분 S초 만에 선별\" 표시",
+        "Markdown 복사 내용에 소요 시간 포함",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 16,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-014"
+      ]
+    },
+    {
+      "id": "US-017",
+      "title": "배포 준비와 3단계 시나리오",
+      "description": "Vercel 배포 가능 상태와 README.",
+      "acceptanceCriteria": [
+        "README에 심사 3단계: 1) 첫 화면 [예시 과제로 체험하기] 2) [채택] 3회 3) [레퍼런스 덱 보기]",
+        "README에 Vercel 배포 방법, 환경변수(GITHUB_TOKEN 선택)",
+        "npm run build && npm run start에서 3단계가 콘솔 에러 없이 동작",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 17,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-016"
+      ]
+    },
+    {
+      "id": "US-018",
+      "title": "로봇 조건 자가 점검",
+      "description": "npm run check:robot.",
+      "acceptanceCriteria": [
+        "scripts/check-robot.mjs: src에서 placeholder 없는 input/textarea, target=\"_blank\", <select, type=\"file\", onClick 달린 div를 찾으면 종료코드 1",
+        "현재 코드가 check:robot 통과",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 18,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-017"
+      ]
+    },
+    {
+      "id": "US-019",
+      "title": "모바일과 빈·오류 상태",
+      "description": "모바일 스크린샷 심사 대비.",
+      "acceptanceCriteria": [
+        "375px 폭에서 가로 스크롤 없음, 비교표는 모바일에서 카드형 목록",
+        "API 실패 시 <button>예시 덱으로 계속하기</button>",
+        "화면에 lorem/TODO/test 더미 텍스트 없음",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 19,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-017"
+      ]
+    },
+    {
+      "id": "US-020",
+      "title": "덱 공유 링크와 채택 이유 메모",
+      "description": "레퍼런스 덱을 팀과 공유하고 결정 근거를 남긴다.",
+      "acceptanceCriteria": [
+        "채택 시 선택 입력 input(placeholder: 채택 이유 한 줄 (선택))의 내용이 레퍼런스 덱 표와 Markdown에 포함",
+        "<button>공유 링크 복사</button>: 과제와 채택 레포를 URL 쿼리/해시에 인코딩한 링크를 클립보드에 복사 (서버 저장 없음)",
+        "공유 링크로 접속하면 같은 레퍼런스 덱이 읽기 전용으로 보이고 <button>이 덱으로 나도 골라보기</button> 제공",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 20,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-014"
+      ]
+    },
+    {
+      "id": "US-021",
+      "title": "추천 목록 검증 모드",
+      "description": "ChatGPT 등이 추천한 레포 목록을 붙여넣으면 실존·관리 상태를 검증한 카드 덱으로 만든다.",
+      "acceptanceCriteria": [
+        "/ 에 textarea(placeholder: AI나 블로그가 추천한 레포 목록을 붙여넣으세요 (예: microsoft/qlib, github.com/kernc/backtesting.py))와 <button>붙여넣은 목록 검증하기</button>",
+        "텍스트에서 owner/repo 패턴과 github.com URL을 추출해 서버에서 GitHub API로 조회 (GITHUB_TOKEN은 서버 환경변수, 없으면 비인증 호출)",
+        "존재하지 않는 레포는 \"존재하지 않음\" 카드, archived/1년 이상 미업데이트는 \"관리 중단\" 배지로 표시하고 나머지는 일반 카드로 screening 흐름에 합류",
+        "<button>예시 목록으로 검증해보기</button>: 실존 레포와 존재하지 않는 이름이 섞인 fixture로 API 호출 없이 동작",
+        "추출 로직 vitest",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 21,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-015"
+      ]
+    },
+    {
+      "id": "US-022",
+      "title": "먼저 볼 곳 3개",
+      "description": "채택한 레포에서 어디부터 읽을지 안내한다.",
+      "acceptanceCriteria": [
+        "scripts/snapshot-fixtures.mjs가 레포별 README 헤딩 목록과 루트 디렉터리 목록도 저장 (GitHub API, 지어내지 않음)",
+        "규칙 기반으로 먼저 볼 곳 최대 3개 선정: README의 Quick start/Installation/Usage/Getting started 헤딩, examples·docs·tutorials 디렉터리",
+        "카드 뒷면과 레퍼런스 덱에 \"먼저 볼 곳\" 목록 표시 (같은 탭에서 열리는 GitHub 링크)",
+        "데이터가 없으면 해당 영역 숨김",
+        "typecheck, lint, test, build 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 22,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-015"
+      ]
+    }
   ]
 }
