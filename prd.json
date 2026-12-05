@@ -247,7 +247,7 @@
         "commit 후 git push origin HEAD 완료"
       ],
       "priority": 13,
-      "passes": false,
+      "passes": true,
       "notes": "",
       "dependsOn": [
         "US-012"
