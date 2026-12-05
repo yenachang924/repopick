@@ -64,36 +64,36 @@ export default function ScreenPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const tapStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(
-    null
-  );
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [flyOutDir, setFlyOutDir] = useState<"left" | "right" | null>(null);
+
+  const cardRef = useRef<HTMLElement | null>(null);
+  const swipeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pointerStateRef = useRef<{
+    x: number;
+    y: number;
+    pointerId: number;
+    width: number;
+    moved: boolean;
+  } | null>(null);
+
+  const isBusy = submitting || flyOutDir !== null;
+
+  useEffect(() => {
+    return () => {
+      if (swipeTimerRef.current) clearTimeout(swipeTimerRef.current);
+    };
+  }, []);
+
+  const prefersReducedMotion = (): boolean => {
+    if (typeof window === "undefined" || !window.matchMedia) return false;
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  };
 
   const isInteractiveTarget = (target: EventTarget | null): boolean => {
     if (!(target instanceof Element)) return false;
     return target.closest("a, button, input, textarea") !== null;
-  };
-
-  const handleCardPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    if (submitting || isInteractiveTarget(e.target)) {
-      tapStartRef.current = null;
-      return;
-    }
-    tapStartRef.current = {
-      x: e.clientX,
-      y: e.clientY,
-      pointerId: e.pointerId,
-    };
-  };
-
-  const handleCardPointerUp = (e: React.PointerEvent<HTMLElement>) => {
-    const start = tapStartRef.current;
-    tapStartRef.current = null;
-    if (!start || start.pointerId !== e.pointerId || submitting) return;
-    if (isInteractiveTarget(e.target)) return;
-    const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
-    if (dist < 10) {
-      setFlipped((prev) => !prev);
-    }
   };
 
   const syncCountsFromState = useCallback(() => {
@@ -227,6 +227,111 @@ export default function ScreenPage() {
     [adoptMemo, cards, currentCard, fetchBatch, round, submitting]
   );
 
+  const handleCardPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (isBusy || isInteractiveTarget(e.target)) {
+      pointerStateRef.current = null;
+      return;
+    }
+    const width = cardRef.current?.offsetWidth || 320;
+    pointerStateRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      pointerId: e.pointerId,
+      width,
+      moved: false,
+    };
+    setIsDragging(false);
+  };
+
+  const handleCardPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const st = pointerStateRef.current;
+    if (!st || st.pointerId !== e.pointerId || isBusy) return;
+
+    const dx = e.clientX - st.x;
+    const dy = e.clientY - st.y;
+    const dist = Math.hypot(dx, dy);
+
+    // If flipped and user is scrolling vertically, do not hijack as horizontal swipe
+    if (!st.moved && flipped && Math.abs(dy) > Math.abs(dx) && Math.abs(dy) >= 10) {
+      pointerStateRef.current = null;
+      setIsDragging(false);
+      setDragX(0);
+      return;
+    }
+
+    if (dist >= 10) {
+      if (!st.moved) {
+        st.moved = true;
+        setIsDragging(true);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore if capture is unsupported
+        }
+      }
+      setDragX(dx);
+    }
+  };
+
+  const finishPointer = (e: React.PointerEvent<HTMLElement>, cancelled: boolean) => {
+    const st = pointerStateRef.current;
+    pointerStateRef.current = null;
+    if (!st || st.pointerId !== e.pointerId) return;
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore
+    }
+
+    if (cancelled || isBusy) {
+      setIsDragging(false);
+      setDragX(0);
+      return;
+    }
+
+    const dx = e.clientX - st.x;
+    const dy = e.clientY - st.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (!st.moved && dist < 10) {
+      setIsDragging(false);
+      setDragX(0);
+      if (!isInteractiveTarget(e.target)) {
+        setFlipped((prev) => !prev);
+      }
+      return;
+    }
+
+    const threshold = st.width * 0.3;
+    if (Math.abs(dx) >= threshold) {
+      const dir = dx > 0 ? "right" : "left";
+      const verdict: Verdict = dir === "right" ? "yes" : "no";
+      setIsDragging(false);
+
+      if (prefersReducedMotion()) {
+        setDragX(0);
+        setFlyOutDir(null);
+        void handleDecision(verdict);
+        return;
+      }
+
+      setFlyOutDir(dir);
+      setDragX(dir === "right" ? st.width + 160 : -(st.width + 160));
+      swipeTimerRef.current = setTimeout(() => {
+        setDragX(0);
+        setFlyOutDir(null);
+        void handleDecision(verdict);
+      }, 240);
+      return;
+    }
+
+    setIsDragging(false);
+    setDragX(0);
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
@@ -235,6 +340,7 @@ export default function ScreenPage() {
       ) {
         return;
       }
+      if (isBusy) return;
       if (e.key === "ArrowRight") {
         e.preventDefault();
         void handleDecision("yes");
@@ -245,7 +351,7 @@ export default function ScreenPage() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleDecision]);
+  }, [handleDecision, isBusy]);
 
   const matchedSet = new Set(currentCard?.matchedKeywords ?? []);
   const allChips = currentCard
@@ -391,7 +497,7 @@ export default function ScreenPage() {
             </div>
             <button
               type="button"
-              disabled={submitting}
+              disabled={isBusy}
               onClick={() => setFlipped((prev) => !prev)}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:text-white disabled:opacity-50"
             >
@@ -400,19 +506,88 @@ export default function ScreenPage() {
             </button>
           </div>
 
-          {/* Tappable Flashcard Surface */}
-          <article
-            onPointerDown={handleCardPointerDown}
-            onPointerUp={handleCardPointerUp}
-            className="flashcard-panel flashcard-panel-enter flex cursor-pointer select-none flex-col rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900 to-[#0d1320] p-4 shadow-2xl max-sm:min-h-0 max-sm:flex-1 sm:p-6"
-          >
-            <div
-              className={
-                flipped
-                  ? "min-h-0 flex-1 overflow-y-auto touch-pan-y pr-0.5"
-                  : "min-h-0 flex-1 overflow-y-auto"
-              }
-            >
+          {/* Card Stack Wrapper (next card peeks behind at scale 0.95) */}
+          <div className="relative flex flex-col max-sm:min-h-0 max-sm:flex-1">
+            {cards[1] && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-2xl border border-slate-800/80 bg-slate-900/50 p-4 sm:p-6"
+                style={{
+                  transform: `scale(${Math.min(
+                    1,
+                    0.95 + (Math.abs(dragX) / 240) * 0.05
+                  )})`,
+                  opacity: Math.min(0.95, 0.55 + (Math.abs(dragX) / 240) * 0.4),
+                  transition: isDragging
+                    ? "none"
+                    : "transform 220ms ease-out, opacity 220ms ease-out",
+                }}
+              >
+                <div className="truncate text-lg font-bold text-slate-500">
+                  {cards[1].fullName}
+                </div>
+              </div>
+            )}
+
+            {/* Tappable & Swipeable Flashcard Surface */}
+            {(() => {
+              const cardWidth = cardRef.current?.offsetWidth || 320;
+              const dragRatio = Math.min(1, Math.abs(dragX) / (cardWidth * 0.35));
+              const rotation = Math.max(
+                -15,
+                Math.min(15, (dragX / cardWidth) * 20)
+              );
+              const showAdoptLabel = dragX > 12;
+              const showPassLabel = dragX < -12;
+
+              return (
+                <article
+                  ref={cardRef}
+                  onPointerDown={handleCardPointerDown}
+                  onPointerMove={handleCardPointerMove}
+                  onPointerUp={(e) => finishPointer(e, false)}
+                  onPointerCancel={(e) => finishPointer(e, true)}
+                  style={{
+                    transform:
+                      dragX !== 0
+                        ? `translate3d(${dragX}px, 0, 0) rotate(${rotation}deg)`
+                        : undefined,
+                    opacity: flyOutDir ? 0 : 1,
+                    transition: isDragging
+                      ? "none"
+                      : "transform 240ms ease-out, opacity 240ms ease-out",
+                  }}
+                  className={`flashcard-panel flashcard-panel-enter relative flex cursor-grab select-none flex-col rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900 to-[#0d1320] p-4 shadow-2xl active:cursor-grabbing max-sm:min-h-0 max-sm:flex-1 sm:p-6 ${
+                    isDragging || !flipped ? "touch-none" : ""
+                  }`}
+                >
+                  {/* Swipe Direction Labels */}
+                  {showAdoptLabel && (
+                    <div
+                      aria-hidden="true"
+                      style={{ opacity: dragRatio }}
+                      className="pointer-events-none absolute left-4 top-4 z-20 rounded-xl border-2 border-emerald-400 bg-emerald-500/20 px-3.5 py-1 text-base font-extrabold tracking-wider text-emerald-200 backdrop-blur-sm"
+                    >
+                      채택
+                    </div>
+                  )}
+                  {showPassLabel && (
+                    <div
+                      aria-hidden="true"
+                      style={{ opacity: dragRatio }}
+                      className="pointer-events-none absolute right-4 top-4 z-20 rounded-xl border-2 border-rose-400 bg-rose-500/20 px-3.5 py-1 text-base font-extrabold tracking-wider text-rose-200 backdrop-blur-sm"
+                    >
+                      패스
+                    </div>
+                  )}
+
+                  <div
+                    className={
+                      flipped
+                        ? "min-h-0 flex-1 overflow-y-auto touch-pan-y pr-0.5"
+                        : "min-h-0 flex-1 overflow-y-auto"
+                    }
+                  >
             {!flipped ? (
             <div>
               {currentCard.missing && (
@@ -572,7 +747,10 @@ export default function ScreenPage() {
             <p className="mt-3 shrink-0 text-center text-[11px] text-slate-500 sm:mt-5">
               탭해서 뒤집기 · 좌우로 넘겨서 선택
             </p>
-          </article>
+                </article>
+              );
+            })()}
+          </div>
 
           {/* Optional Adopt Memo Input & Action Buttons (outside card) */}
           <div className="shrink-0 space-y-2 sm:space-y-3">
@@ -592,7 +770,7 @@ export default function ScreenPage() {
             >
               <button
                 type="button"
-                disabled={submitting}
+                disabled={isBusy}
                 onClick={() => void handleDecision("no")}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 py-3 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-100 disabled:opacity-50 sm:py-3.5"
               >
@@ -602,7 +780,7 @@ export default function ScreenPage() {
               {round === 1 && (
                 <button
                   type="button"
-                  disabled={submitting}
+                  disabled={isBusy}
                   onClick={() => void handleDecision("hold")}
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 py-3 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 hover:text-amber-100 disabled:opacity-50 sm:py-3.5"
                 >
@@ -612,7 +790,7 @@ export default function ScreenPage() {
               )}
               <button
                 type="button"
-                disabled={submitting}
+                disabled={isBusy}
                 onClick={() => void handleDecision("yes")}
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/20 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/30 hover:text-white disabled:opacity-50 sm:py-3.5"
               >
