@@ -1,7 +1,7 @@
 {
   "name": "RepoPick",
   "branchName": "ralph/repo-card-screening",
-  "description": "문제정의: GitHub repo 정보가 너무 많아 개인에게 맞는 repo를 고르기 어렵다. 해결: repo를 카드 한 장씩 보여주고 Yes/No로 screening하면 카드의 핵심 키워드(topics, language)가 DB에 쌓여 개인화 프로필이 되고, 이 프로필로 다음 카드와 최종 추천 목록을 랭킹한다. 대상: git 기반 정보가 필요한 유저. Input: 관심 키워드 + 카드별 Yes/No. Output: 개인화된 repo 추천 목록 + 키워드 프로필. 하지 말 것: 로그인, LLM 호출, STT, Notion API 연동(Markdown 복사는 허용), 모바일 앱, 다중 유저, 스택 변경. 스택 고정: Next.js(App Router) + TypeScript + Tailwind + localStorage(브라우저 상태, US-010부터 better-sqlite3 제거) + vitest. 모든 스토리 공통: 끝나면 npm run typecheck, lint, test, build 통과 후 git add -A && git commit && git push origin HEAD. [2사이클 추가] 목표: 배포 URL에서 심사 로봇이 3단계를 통과하는 연구·공부용 레퍼런스 플래시카드. 정확한 버튼 문구: \"예시 과제로 체험하기\", \"뒤집기\", \"채택\", \"보류\", \"패스\", \"레퍼런스 덱 보기\", \"Notion용 Markdown 복사\". 클릭 요소는 <button>/<a>만, 모든 input/textarea에 placeholder, select·파일 업로드·새 탭·로그인 금지.",
+  "description": "문제정의: GitHub repo 정보가 너무 많아 개인에게 맞는 repo를 고르기 어렵다. 해결: repo를 카드 한 장씩 보여주고 Yes/No로 screening하면 카드의 핵심 키워드(topics, language)가 DB에 쌓여 개인화 프로필이 되고, 이 프로필로 다음 카드와 최종 추천 목록을 랭킹한다. 대상: git 기반 정보가 필요한 유저. Input: 관심 키워드 + 카드별 Yes/No. Output: 개인화된 repo 추천 목록 + 키워드 프로필. 하지 말 것: 로그인, LLM 호출, STT, Notion API 연동(Markdown 복사는 허용), 모바일 앱, 다중 유저, 스택 변경. 스택 고정: Next.js(App Router) + TypeScript + Tailwind + localStorage(브라우저 상태, US-010부터 better-sqlite3 제거) + vitest. 모든 스토리 공통: 끝나면 npm run typecheck, lint, test, build 통과 후 git add -A && git commit && git push origin HEAD. [2사이클 추가] 목표: 배포 URL에서 심사 로봇이 3단계를 통과하는 연구·공부용 레퍼런스 플래시카드. 정확한 버튼 문구: \"예시 과제로 체험하기\", \"뒤집기\", \"채택\", \"보류\", \"패스\", \"레퍼런스 덱 보기\", \"Notion용 Markdown 복사\". 클릭 요소는 <button>/<a>만, 모든 input/textarea에 placeholder, select·파일 업로드·새 탭·로그인 금지. [3사이클] 새 기능보다 정합성과 완성도. 기존 버튼 문구(예시 과제로 체험하기, 채택, 보류, 패스, 뒤집기, 레퍼런스 덱 보기, Notion용 Markdown 복사)는 절대 바꾸지 않는다.",
   "userStories": [
     {
       "id": "US-001",
@@ -418,6 +418,113 @@
       "notes": "",
       "dependsOn": [
         "US-015"
+      ]
+    },
+    {
+      "id": "US-023",
+      "title": "용어와 문구 정합성",
+      "description": "화면 문구를 레퍼런스 덱 컨셉으로 통일한다.",
+      "acceptanceCriteria": [
+        "헤더 내비게이션 문구를 과제 입력 / 카드 고르기 / 레퍼런스 덱 으로 변경, 서브타이틀을 \"작업에 필요한 레퍼런스만 골라내는 카드 덱\"으로 변경",
+        "화면에 남은 Yes/No, 온보딩, 스크리닝, 추천 결과 같은 옛 용어 제거",
+        "기존 핵심 버튼 문구는 변경 금지 (README 3단계와 일치 유지)",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 23,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-022"
+      ]
+    },
+    {
+      "id": "US-024",
+      "title": "지어낸 수치 제거",
+      "description": "예전 fixture(src/lib/fixtures/repos.json)의 임의 stars 값을 실제 스냅샷으로 교체한다.",
+      "acceptanceCriteria": [
+        "repos.json의 모든 레포를 scripts/snapshot-fixtures.mjs와 같은 방식으로 GitHub API에서 다시 받아 stars, pushed_at, license, archived를 실제 값으로 저장. 조회 실패한 레포는 제거",
+        "화면에 표시되는 모든 수치가 스냅샷 출처이며 스냅샷 날짜를 카드 뒷면에 \"기준일 YYYY-MM-DD\"로 표시",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 24,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-023"
+      ]
+    },
+    {
+      "id": "US-025",
+      "title": "검증 결과 요약 배너",
+      "description": "목록 검증 결과를 한눈에 보여준다.",
+      "acceptanceCriteria": [
+        "검증 모드로 만든 덱의 카드 화면 상단에 \"N개 중 사용 가능 A · 관리 중단 B · 존재하지 않음 C\" 요약 표시",
+        "예시 목록으로 검증해보기에서도 동일하게 표시되고 존재하지 않음이 1개 이상 포함",
+        "레퍼런스 덱 Markdown에도 요약 한 줄 포함",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 25,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-023"
+      ]
+    },
+    {
+      "id": "US-026",
+      "title": "기여자 수 지표",
+      "description": "인터뷰에서 나온 판단 기준(커미터 수)을 카드에 추가한다.",
+      "acceptanceCriteria": [
+        "snapshot 스크립트가 레포별 기여자 수(contributors API의 Link 헤더 last page 방식, per_page=1)를 저장. 실패 시 null",
+        "카드 뒷면과 레퍼런스 덱 표에 기여자 수 표시, null이면 숨김",
+        "실시간 검증 모드에서는 기여자 수를 받아오지 못하면 숨김 (추가 호출 실패가 전체 실패가 되지 않게)",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 26,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-024"
+      ]
+    },
+    {
+      "id": "US-027",
+      "title": "내 덱 기록",
+      "description": "예전에 고른 덱을 다시 찾을 수 있게 한다.",
+      "acceptanceCriteria": [
+        "레퍼런스 덱을 볼 때마다 과제 제목, 채택 레포, 날짜를 localStorage에 최대 10개 저장",
+        "/ 하단에 \"최근 레퍼런스 덱\" 목록(<a> 링크, 같은 탭)으로 다시 열기",
+        "기록이 없으면 영역 숨김",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 27,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-023"
+      ]
+    },
+    {
+      "id": "US-028",
+      "title": "최종 점검과 README 동기화",
+      "description": "제출 직전 상태로 정리한다.",
+      "acceptanceCriteria": [
+        "README의 기능 목록을 실제 구현과 일치시키고 구현되지 않은 내용 삭제",
+        "README 3단계: 1) 첫 화면 [예시 과제로 체험하기] 2) [채택] 3회 3) [레퍼런스 덱 보기] 가 실제 문구와 일치",
+        "console.log 제거, 화면에 TODO/lorem/test 문구 없음",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 28,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-027"
       ]
     }
   ]
