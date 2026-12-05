@@ -30,6 +30,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 140,
       "readmeHeadings": [
         "Unreleased breaking change: artifact loading",
         ":newspaper: What's NEW! &nbsp;   :sparklingheart:",
@@ -109,6 +110,7 @@
       "license": "AGPL-3.0",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 45,
       "readmeHeadings": [],
       "rootDirs": [
         ".github",
@@ -142,6 +144,7 @@
       "license": "Other",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 39,
       "readmeHeadings": [
         "Features",
         "Installation",
@@ -188,6 +191,7 @@
       "license": "Apache-2.0",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 105,
       "readmeHeadings": [],
       "rootDirs": [
         ".github",
@@ -225,6 +229,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 131,
       "readmeHeadings": [
         "FinRL: Financial Reinforcement Learning → FinRL-X",
         "FinRL Ecosystem Roadmap",
@@ -280,6 +285,7 @@
       "license": "Apache-2.0",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 185,
       "readmeHeadings": [
         "Download market data from Yahoo! Finance's API",
         "Main components",
@@ -307,6 +313,7 @@
       "license": null,
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 23,
       "readmeHeadings": [
         "PyKrx",
         "☕ 후원하기",
@@ -357,6 +364,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 13,
       "readmeHeadings": [
         "FinanceDataReader",
         "Overview",
@@ -406,6 +414,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 457,
       "readmeHeadings": [
         "Sponsors",
         "Keystone Sponsor",
@@ -469,6 +478,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 395,
       "readmeHeadings": [
         "Description",
         "Quick start",
@@ -513,6 +523,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 333,
       "readmeHeadings": [
         "Table of contents",
         "Installation",
@@ -568,6 +579,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 82,
       "readmeHeadings": [
         "Full Stack FastAPI Template",
         "Technology Stack and Features",
@@ -629,6 +641,7 @@
       "license": "CC-BY-SA-4.0",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 226,
       "readmeHeadings": [
         "Node.js Best Practices",
         "🎊 2026 edition is here!",
@@ -703,6 +716,7 @@
       "license": "Other",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 121,
       "readmeHeadings": [
         "The System Design Primer",
         "Motivation",
@@ -773,6 +787,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 377,
       "readmeHeadings": [
         "Quick Start",
         "Features",
@@ -807,6 +822,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 90,
       "readmeHeadings": [
         "jsonwebtoken",
         "Install",
@@ -854,6 +870,7 @@
       "license": "ISC",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 137,
       "readmeHeadings": [
         "D3: Data-Driven Documents",
         "Resources"
@@ -886,6 +903,7 @@
       "license": "BSD-3-Clause",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 207,
       "readmeHeadings": [
         "Vega-Lite",
         "Team",
@@ -926,6 +944,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 273,
       "readmeHeadings": [
         "Table of contents",
         "Load as a node module",
@@ -980,6 +999,7 @@
       "license": "Apache-2.0",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 286,
       "readmeHeadings": [
         "Apache ECharts",
         "Get Apache ECharts",
@@ -1027,6 +1047,7 @@
       "license": "ISC",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 31,
       "readmeHeadings": [
         "Observable Plot",
         "Documentation 📚",
@@ -1065,6 +1086,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 411,
       "readmeHeadings": [
         "Recharts",
         "Introduction",
@@ -1108,6 +1130,7 @@
       "license": "MIT",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 430,
       "readmeHeadings": [
         "Documentation",
         "Contributing",
@@ -1146,6 +1169,7 @@
       "license": "Apache-2.0",
       "archived": false,
       "snapshotDate": "2026-12-05",
+      "contributorsCount": 71,
       "readmeHeadings": [
         "Installing",
         "es6 via npm",

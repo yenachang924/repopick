@@ -69,7 +69,30 @@ export async function POST(req: NextRequest) {
           };
         }
         const item = await res.json();
-        return mapGitHubItemToRepoCard(item);
+        const card = mapGitHubItemToRepoCard(item);
+        card.snapshotDate = new Date().toISOString().slice(0, 10);
+        try {
+          const cRes = await fetch(
+            `https://api.github.com/repos/${card.fullName}/contributors?per_page=1`,
+            { headers }
+          );
+          if (cRes.ok) {
+            const link = cRes.headers.get("link") ?? "";
+            const match = link.match(/[?&]page=(\d+)>;\s*rel="last"/);
+            if (match) {
+              const parsed = Number(match[1]);
+              card.contributorsCount = Number.isFinite(parsed) ? parsed : null;
+            } else {
+              const arr = await cRes.json();
+              card.contributorsCount = Array.isArray(arr) ? arr.length : null;
+            }
+          } else {
+            card.contributorsCount = null;
+          }
+        } catch {
+          card.contributorsCount = null;
+        }
+        return card;
       } catch {
         return {
           fullName,

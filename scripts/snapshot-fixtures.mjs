@@ -101,6 +101,26 @@ async function fetchRootDirs(fullName) {
   }
 }
 
+async function fetchContributorsCount(fullName) {
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${fullName}/contributors?per_page=1`,
+      { headers: getHeaders() }
+    );
+    if (!res.ok) return null;
+    const link = res.headers.get("link") ?? "";
+    const match = link.match(/[?&]page=(\d+)>;\s*rel="last"/);
+    if (match) {
+      const parsed = Number(match[1]);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+    const data = await res.json();
+    return Array.isArray(data) ? data.length : null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchRepo(fullName, snapshotDate) {
   const res = await fetch(`https://api.github.com/repos/${fullName}`, {
     headers: getHeaders(),
@@ -114,9 +134,10 @@ async function fetchRepo(fullName, snapshotDate) {
   const license =
     spdx && spdx !== "NOASSERTION" ? spdx : data.license?.name ?? null;
 
-  const [readmeHeadings, rootDirs] = await Promise.all([
+  const [readmeHeadings, rootDirs, contributorsCount] = await Promise.all([
     fetchReadmeHeadings(data.full_name),
     fetchRootDirs(data.full_name),
+    fetchContributorsCount(data.full_name),
   ]);
 
   return {
@@ -130,6 +151,7 @@ async function fetchRepo(fullName, snapshotDate) {
     license,
     archived: Boolean(data.archived),
     snapshotDate,
+    contributorsCount,
     readmeHeadings,
     rootDirs,
   };

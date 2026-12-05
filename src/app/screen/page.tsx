@@ -461,7 +461,7 @@ export default function ScreenPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 text-xs">
+              <div className="grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-3">
                 <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
                   <div className="text-slate-400">Stars</div>
                   <div className="mt-1 inline-flex items-center gap-1 font-semibold text-amber-300">
@@ -481,6 +481,14 @@ export default function ScreenPage() {
                     {currentCard.license ?? "정보 없음"}
                   </div>
                 </div>
+                {typeof currentCard.contributorsCount === "number" && (
+                  <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                    <div className="text-slate-400">기여자</div>
+                    <div className="mt-1 font-semibold text-sky-300">
+                      {currentCard.contributorsCount.toLocaleString()}명
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3">

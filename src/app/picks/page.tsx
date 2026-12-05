@@ -430,6 +430,11 @@ export default function PicksPage() {
                           <Star className="h-3 w-3" />
                           {formatStars(repo.stars)}
                         </span>
+                        {typeof repo.contributorsCount === "number" && (
+                          <div className="mt-1 text-[11px] text-sky-300">
+                            기여자 {repo.contributorsCount.toLocaleString()}명
+                          </div>
+                        )}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 align-top text-xs text-slate-300">
                         {formatDate(repo.pushedAt)}
@@ -505,6 +510,11 @@ export default function PicksPage() {
                 })()}
                 <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-400">
                   <span className="text-amber-300">★ {formatStars(repo.stars)}</span>
+                  {typeof repo.contributorsCount === "number" && (
+                    <span className="text-sky-300">
+                      기여자 {repo.contributorsCount.toLocaleString()}명
+                    </span>
+                  )}
                   <span>업데이트 {formatDate(repo.pushedAt)}</span>
                   <span>{repo.license ?? "라이선스 정보 없음"}</span>
                 </div>

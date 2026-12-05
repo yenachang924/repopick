@@ -29,6 +29,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 288,
     "readmeHeadings": [
       "Why use LangGraph?",
       "LangGraph ecosystem",
@@ -50,10 +51,11 @@
     "language": "TypeScript",
     "topics": [],
     "url": "https://github.com/modelcontextprotocol/servers",
-    "pushedAt": "2026-12-05T07:03:53Z",
+    "pushedAt": "2026-12-05T07:18:58Z",
     "license": "Other",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 427,
     "readmeHeadings": [
       "Model Context Protocol servers",
       "🌟 Reference Servers",
@@ -107,6 +109,7 @@
     "license": "Other",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 466,
     "readmeHeadings": [
       "AI SDK",
       "Installation",
@@ -168,6 +171,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 444,
     "readmeHeadings": [
       "Ollama",
       "Download",
@@ -270,6 +274,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 361,
     "readmeHeadings": [
       "Navigate the web like a human does.",
       "Which Browser Use do I need?",
@@ -327,6 +332,7 @@
     "license": "Other",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 457,
     "readmeHeadings": [
       "Quick start",
       "Seeking help",
@@ -399,6 +405,7 @@
     "license": "Apache-2.0",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 225,
     "readmeHeadings": [
       "Getting Started",
       "Agent Skills",
@@ -468,6 +475,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 468,
     "readmeHeadings": [
       "shadcn/ui",
       "Documentation",
@@ -513,6 +521,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 420,
     "readmeHeadings": [
       "Getting Started",
       "Documentation",
@@ -582,6 +591,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 461,
     "readmeHeadings": [
       "Become a Sponsor!",
       "TanStack Query",
@@ -628,6 +638,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 457,
     "readmeHeadings": [
       "Sponsors",
       "Keystone Sponsor",
@@ -687,6 +698,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 377,
     "readmeHeadings": [
       "Quick Start",
       "Features",
@@ -732,6 +744,7 @@
     "license": "Apache-2.0",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 124,
     "readmeHeadings": [
       "What's Drizzle?",
       "Ecosystem",
@@ -787,6 +800,7 @@
     "license": "Apache-2.0",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 397,
     "readmeHeadings": [
       "Supabase",
       "Documentation",
@@ -829,6 +843,7 @@
     "license": "Apache-2.0",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 467,
     "readmeHeadings": [
       "uv",
       "Highlights",
@@ -882,6 +897,7 @@
     "license": "Unlicense",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 446,
     "readmeHeadings": [
       "CHANGELOG",
       "Documentation quick links",
@@ -926,6 +942,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 360,
     "readmeHeadings": [
       "Sponsors",
       "Elevator Pitch",
@@ -1016,6 +1033,7 @@
     "license": "Other",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 430,
     "readmeHeadings": [
       "n8n – The Platform for AI Agents and Workflow Automation",
       "Key Capabilities",
@@ -1048,7 +1066,7 @@
   {
     "fullName": "coollabsio/coolify",
     "description": "An open-source, self-hostable PaaS alternative to Vercel, Heroku & Netlify that lets you easily deploy static sites, databases, full-stack applications and 360+ one-click services on your own servers.",
-    "stars": 67793,
+    "stars": 67794,
     "language": "PHP",
     "topics": [
       "coolify",
@@ -1077,6 +1095,7 @@
     "license": "Apache-2.0",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 413,
     "readmeHeadings": [
       "What is Coolify?",
       "Screenshots",
@@ -1140,6 +1159,7 @@
     "license": "MIT",
     "archived": false,
     "snapshotDate": "2026-12-05",
+    "contributorsCount": 444,
     "readmeHeadings": [
       "Polars: Extremely fast Query Engine for DataFrames and SQL",
       "Polars in action",
