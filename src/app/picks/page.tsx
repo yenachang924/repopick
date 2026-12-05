@@ -13,7 +13,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import { loadState, startDeckSession } from "@/lib/storage";
+import { loadState, saveDeckToHistory, startDeckSession } from "@/lib/storage";
 import { getDomainDeck } from "@/lib/domain-decks";
 import { getFirstReadPlaces } from "@/lib/first-reads";
 import { summarizeVerification } from "@/lib/repo-badges";
@@ -132,6 +132,9 @@ export default function PicksPage() {
         setElapsedLabel(
           formatElapsed(state.startedAt, json.stats.totalDecided)
         );
+        if (withMemos.length > 0) {
+          saveDeckToHistory(state.task, withMemos);
+        }
       } catch {
         setError("네트워크 오류로 레퍼런스 덱을 불러오지 못했습니다.");
       } finally {

@@ -1,12 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowRight, History, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import fixtureRepos from "@/lib/fixtures/repos.json";
 import { getDomainDeck } from "@/lib/domain-decks";
 import { extractRepoFullNames } from "@/lib/repo-parser";
-import { startDeckSession } from "@/lib/storage";
+import { encodeSharedDeck } from "@/lib/share";
+import {
+  loadDeckHistory,
+  startDeckSession,
+  type DeckHistoryItem,
+} from "@/lib/storage";
 import {
   detectPresetId,
   extractKeywordsFromTask,
@@ -23,6 +28,11 @@ export default function OnboardingPage() {
   const [verifyError, setVerifyError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [history, setHistory] = useState<DeckHistoryItem[]>([]);
+
+  useEffect(() => {
+    setHistory(loadDeckHistory());
+  }, []);
 
   const extractedKeywords = extractKeywordsFromTask(taskInput);
   const isEmpty = taskInput.trim().length === 0;
@@ -375,6 +385,42 @@ export default function OnboardingPage() {
           </button>
         </div>
       </form>
+
+      {/* Recent Reference Decks (US-027) */}
+      {history.length > 0 && (
+        <section className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-6">
+          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
+            <History className="h-4 w-4 text-indigo-400" />
+            최근 레퍼런스 덱
+          </div>
+          <ul className="divide-y divide-slate-800/80">
+            {history.map((item) => {
+              const encoded = encodeSharedDeck({
+                task: item.task,
+                picks: item.picks,
+              });
+              return (
+                <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
+                  <a
+                    href={`/picks#share=${encoded}`}
+                    className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 transition hover:bg-slate-800/60"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-medium text-slate-100">
+                        {item.task}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-400">
+                        채택 {item.picks.length}개 · {item.savedAt}
+                      </div>
+                    </div>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-500" />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }

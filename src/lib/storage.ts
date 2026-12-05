@@ -7,7 +7,17 @@ import type {
   Verdict,
 } from "./types";
 
+import type { SharedPickItem } from "./share";
+
 export const STORAGE_KEY = "repopick_state_v1";
+export const HISTORY_STORAGE_KEY = "repopick_deck_history_v1";
+
+export interface DeckHistoryItem {
+  id: string;
+  task: string;
+  picks: SharedPickItem[];
+  savedAt: string;
+}
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -151,4 +161,54 @@ export function recordDecisionInState(
     decisions: [nextDecision, ...filtered],
     weights: nextWeights,
   };
+}
+
+export function loadDeckHistory(
+  storage?: StorageLike | null
+): DeckHistoryItem[] {
+  const store = storage === undefined ? getDefaultStorage() : storage;
+  if (!store) return [];
+  try {
+    const raw = store.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as DeckHistoryItem[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveDeckToHistory(
+  task: string,
+  picks: SharedPickItem[],
+  savedAt: string = new Date().toISOString().slice(0, 10),
+  storage?: StorageLike | null
+): DeckHistoryItem[] {
+  if (picks.length === 0) return loadDeckHistory(storage);
+  const store = storage === undefined ? getDefaultStorage() : storage;
+  const existing = loadDeckHistory(store);
+  const cleanTask = task.trim() || "레퍼런스 덱";
+  const key = `${cleanTask}::${picks.map((p) => p.fullName).join(",")}`;
+
+  const filtered = existing.filter(
+    (item) =>
+      `${item.task}::${item.picks.map((p) => p.fullName).join(",")}` !== key
+  );
+
+  const entry: DeckHistoryItem = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    task: cleanTask,
+    picks,
+    savedAt,
+  };
+
+  const next = [entry, ...filtered].slice(0, 10);
+  if (store) {
+    try {
+      store.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+  return next;
 }

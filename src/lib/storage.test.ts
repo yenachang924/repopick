@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   clearState,
   createEmptyState,
+  loadDeckHistory,
   loadState,
   recordDecisionInState,
+  saveDeckToHistory,
   saveState,
   seedKeywordsInState,
   upsertReposInState,
@@ -74,5 +76,26 @@ describe("Browser localStorage state layer", () => {
 
     clearState(store);
     expect(loadState(store)).toEqual(createEmptyState());
+  });
+
+  it("saves up to 10 recent reference decks in localStorage without duplicates", () => {
+    const store = createMemoryStorage();
+    for (let i = 1; i <= 12; i++) {
+      saveDeckToHistory(
+        `과제 ${i}`,
+        [
+          {
+            ...sampleRepo,
+            score: 2.0,
+            matchedKeywords: ["nextjs"],
+          },
+        ],
+        "2026-12-05",
+        store
+      );
+    }
+    const history = loadDeckHistory(store);
+    expect(history).toHaveLength(10);
+    expect(history[0].task).toBe("과제 12");
   });
 });
