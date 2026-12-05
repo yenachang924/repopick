@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RepoPick — Pitch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg-dark: #191819;
+      --bg-white: #FFFFFF;
+      --bg-light: #F1F1F1;
+      --ink-dark: #191819;
+      --ink-muted: #555555;
+      --ink-subtle: #888888;
+      --ink-light: #FFFFFF;
+      --ink-light-muted: #A3A3A3;
+      --hairline-dark: rgba(25, 24, 25, 0.2);
+      --hairline-light: rgba(255, 255, 255, 0.22);
+      --rail-w: 76px;
+      --font-sans: "Pretendard Variable", "Pretendard", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #111111;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    /* Viewport Stage */
+    #deck-viewport {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #111111;
+      overflow: hidden;
+    }
+
+    #deck-stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      transform-origin: center center;
+      box-shadow: 0 32px 96px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      background: var(--bg-dark);
+    }
+
+    /* Individual Slide */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      display: grid;
+      grid-template-columns: 1fr var(--rail-w);
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(24px, 0, 0);
+      transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1), transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0);
+      z-index: 2;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translate3d(-24px, 0, 0);
+      z-index: 1;
+    }
+
+    /* Theme Variants (Exact Creatable Figma Fills) */
+    .theme-dark {
+      background-color: var(--bg-dark);
+      color: var(--ink-light);
+      --muted: var(--ink-light-muted);
+      --hairline: var(--hairline-light);
+    }
+
+    .theme-white {
+      background-color: var(--bg-white);
+      color: var(--ink-dark);
+      --muted: var(--ink-muted);
+      --hairline: var(--hairline-dark);
+    }
+
+    .theme-light {
+      background-color: var(--bg-light);
+      color: var(--ink-dark);
+      --muted: var(--ink-muted);
+      --hairline: var(--hairline-dark);
+    }
+
+    /* Signature Creatable Right Rail */
+    .slide-rail {
+      grid-column: 2;
+      height: 100%;
+      border-left: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 40px 0 42px;
+      position: relative;
+      z-index: 5;
+      background: inherit;
+    }
+
+    .rail-mark {
+      width: 28px;
+      height: 28px;
+      opacity: 0.9;
+    }
+
+    .rail-meta {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      grid-column: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .pad-standard {
+      padding: 112px 128px 104px 128px;
+    }
+
+    /* Typography System (Creatable Editorial Scale) */
+    .kicker {
+      font-size: 16px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+      display: inline-block;
+    }
+
+    .h1-hero {
+      font-size: 108px;
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+    }
+
+    .h2-title {
+      font-size: 72px;
+      font-weight: 400;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+      word-break: keep-all;
+    }
+
+    .h2-medium {
+      font-size: 62px;
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      word-break: keep-all;
+    }
+
+    .h3-statement {
+      font-size: 54px;
+      font-weight: 400;
+      line-height: 1.32;
+      letter-spacing: -0.025em;
+      word-break: keep-all;
+    }
+
+    .body-lg {
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    .body-md {
+      font-size: 20px;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--muted);
+      word-break: keep-all;
+    }
+
+    .pull-number {
+      font-size: 112px;
+      font-weight: 300;
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Brand Wordmark (Slides 01 & 14) */
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .brand-wordmark {
+      font-size: 46px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+    }
+
+    /* =====================================================================
+       SLIDE-SPECIFIC LAYOUTS
+       ===================================================================== */
+
+    /* Slide 01: Cover */
+    .s01-body {
+      padding: 96px 128px 120px 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s01-topo {
+      position: absolute;
+      top: 0;
+      right: -24px;
+      width: 980px;
+      height: 1080px;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .s01-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1080px;
+      margin-bottom: 32px;
+    }
+
+    .s01-sub {
+      margin-top: 36px;
+      font-size: 26px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--ink-light-muted);
+      max-width: 760px;
+      word-break: keep-all;
+    }
+
+    .s01-meta-row {
+      margin-top: 52px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.56);
+      font-family: var(--font-mono);
+    }
+
+    .s01-meta-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Slide 02 & 08: Centered Statement */
+    .centered-statement {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 210px;
+    }
+
+    .centered-statement .kicker {
+      margin-bottom: 44px;
+    }
+
+    /* Slide 03: Split Problem */
+    .split-50 {
+      display: grid;
+      grid-template-columns: 1fr 860px;
+      height: 100%;
+    }
+
+    .s03-left {
+      padding: 112px 96px 104px 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s03-stat-row {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      margin-top: 56px;
+    }
+
+    .stat-ring {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      flex-shrink: 0;
+    }
+
+    .stat-ring-value {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 44px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+    }
+
+    .s03-stat-copy h4 {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ink-dark);
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    .s03-stat-copy p {
+      font-size: 19px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .s03-right {
+      background: #191819;
+      color: #FFFFFF;
+      padding: 96px 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Editorial Problem Visual inside Slide 03 Right */
+    .overload-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .overload-card {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 24px 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .overload-card.dim {
+      opacity: 0.45;
+    }
+
+    .overload-card.warn {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .overload-label {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: #A3A3A3;
+      margin-bottom: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .overload-title {
+      font-size: 22px;
+      font-weight: 500;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .overload-desc {
+      font-size: 16px;
+      color: #A3A3A3;
+      line-height: 1.5;
+    }
+
+    .overload-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 6px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #E5E5E5;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Slide 04: Solution 3 Pillars */
+    .s04-body {
+      padding: 112px 128px 104px 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .pillars-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 64px;
+      margin-top: 64px;
+      padding-top: 56px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .pillar-icon {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 28px;
+      color: var(--ink-dark);
+    }
+
+    .pillar h3 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      color: var(--ink-dark);
+      word-break: keep-all;
+    }
+
+    .pillar p {
+      font-size: 20px;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    /* Slide 05: Product Walkthrough Split */
+    .s05-grid {
+      display: grid;
+      grid-template-columns: 1020px 1fr;
+      height: 100%;
+      padding: 88px 108px 88px 108px;
+      gap: 88px;
+      align-items: center;
+    }
+
+    .browser-frame {
+      background: #090D16;
+      border-radius: 18px;
+      border: 1px solid rgba(25, 24, 25, 0.18);
+      box-shadow: 0 32px 80px rgba(25, 24, 25, 0.16);
+      overflow: hidden;
+      color: #E2E8F0;
+    }
+
+    .browser-bar {
+      height: 48px;
+      background: #111827;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+    }
+
+    .browser-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .browser-dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .browser-url {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #94A3B8;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 24px;
+      border-radius: 6px;
+    }
+
+    .browser-content {
+      padding: 32px 36px 36px;
+    }
+
+    .mock-progress-box {
+      border: 1px solid #1E293B;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+    }
+
+    .mock-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .mock-progress-track {
+      height: 6px;
+      background: #1E293B;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .mock-progress-fill {
+      width: 40%;
+      height: 100%;
+      background: linear-gradient(90deg, #6366F1, #34D399);
+      border-radius: 99px;
+    }
+
+    .mock-card {
+      border: 1px solid #334155;
+      background: linear-gradient(180deg, #0F172A 0%, #0D1320 100%);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .mock-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .mock-face-pill {
+      font-size: 13px;
+      color: #C7D2FE;
+      background: rgba(99, 102, 241, 0.16);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      padding: 5px 14px;
+      border-radius: 99px;
+    }
+
+    .mock-flip-btn {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: #E2E8F0;
+      background: #1E293B;
+      border: 1px solid #475569;
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .mock-flip-btn:hover {
+      background: #334155;
+      border-color: #818CF8;
+    }
+
+    .mock-repo-name {
+      font-size: 28px;
+      font-weight: 700;
+      color: #FFFFFF;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .mock-desc-box {
+      border: 1px solid #1E293B;
+      background: rgba(2, 6, 23, 0.65);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 16px;
+      line-height: 1.55;
+      color: #CBD5E1;
+      margin-bottom: 18px;
+    }
+
+    .mock-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .mock-chip {
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid #334155;
+      background: #1E293B;
+      color: #CBD5E1;
+    }
+
+    .mock-chip.matched {
+      border-color: rgba(52, 211, 153, 0.6);
+      background: rgba(16, 185, 129, 0.18);
+      color: #A7F3D0;
+    }
+
+    .mock-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mock-act {
+      text-align: center;
+      padding: 13px 0;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .mock-act.no {
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      background: rgba(244, 63, 94, 0.12);
+      color: #FDA4AF;
+    }
+
+    .mock-act.hold {
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.12);
+      color: #FDE68A;
+    }
+
+    .mock-act.yes {
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.2);
+      color: #A7F3D0;
+    }
+
+    .mock-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mock-meta-cell {
+      border: 1px solid #1E293B;
+      background: rgba(2, 6, 23, 0.65);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .mock-meta-cell small {
+      display: block;
+      font-size: 12px;
+      color: #94A3B8;
+      margin-bottom: 4px;
+    }
+
+    .mock-meta-cell strong {
+      font-size: 15px;
+      color: #F8FAFC;
+    }
+
+    .mock-clone {
+      border: 1px solid #1E293B;
+      background: rgba(2, 6, 23, 0.85);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #6EE7B7;
+      margin-bottom: 22px;
+    }
+
+    .flow-steps {
+      margin-top: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .flow-step {
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+      padding-top: 24px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .flow-num {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-dark);
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .flow-step h4 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink-dark);
+    }
+
+    .flow-step p {
+      font-size: 18px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    /* Slide 06: 3x3 Feature Grid (Exact Figma Slide 13) */
+    .s06-body {
+      padding: 100px 144px 96px 144px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .features-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 44px 64px;
+      margin: 56px 0 48px;
+      text-align: left;
+    }
+
+    .feat-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .feat-ico {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      color: var(--ink-dark);
+      margin-top: 2px;
+    }
+
+    .feat-item h4 {
+      font-size: 21px;
+      font-weight: 600;
+      color: var(--ink-dark);
+      margin-bottom: 6px;
+    }
+
+    .feat-item p {
+      font-size: 17px;
+      line-height: 1.5;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .s06-footer-line {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-dark);
+      padding-top: 32px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    /* Slide 07: System Design (Exact Figma Slide 16) */
+    .s07-grid {
+      display: grid;
+      grid-template-columns: 560px 1fr;
+      height: 100%;
+      padding: 88px 96px 88px 128px;
+      gap: 72px;
+      align-items: stretch;
+    }
+
+    .s07-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .s07-stack-list {
+      margin-top: 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 28px;
+    }
+
+    .s07-stack-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      gap: 16px;
+    }
+
+    .s07-stack-row span:first-child {
+      color: var(--ink-subtle);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      text-transform: uppercase;
+    }
+
+    .s07-stack-row span:last-child {
+      color: var(--ink-dark);
+      font-weight: 500;
+      text-align: right;
+    }
+
+    .s07-canvas {
+      background: var(--bg-light);
+      border-radius: 16px;
+      padding: 44px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    /* Slide 09: Market Opportunity Split + Concentric Circles (Exact Figma Slide 07) */
+    .s09-grid {
+      display: grid;
+      grid-template-columns: 1fr 900px;
+      height: 100%;
+    }
+
+    .s09-left {
+      padding: 112px 96px 104px 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s09-segments {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      margin-top: 40px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 32px;
+    }
+
+    .s09-seg {
+      display: flex;
+      gap: 18px;
+      align-items: baseline;
+    }
+
+    .s09-seg strong {
+      font-size: 20px;
+      font-weight: 600;
+      min-width: 170px;
+      color: var(--ink-dark);
+    }
+
+    .s09-seg span {
+      font-size: 18px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+
+    .s09-right {
+      background: var(--bg-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 64px;
+    }
+
+    .s09-footnote {
+      position: absolute;
+      bottom: 36px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.42);
+      letter-spacing: 0.02em;
+    }
+
+    /* Slide 10: Competitive Positioning 2x2 Matrix (Exact Figma Slide 10) */
+    .s10-body {
+      padding: 88px 128px 88px 128px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .matrix-wrap {
+      flex: 1;
+      position: relative;
+      margin-top: 24px;
+    }
+
+    /* Slide 11: Pull-out Metrics 3x2 (Exact Figma Slide 05) */
+    .s11-body {
+      padding: 112px 128px 112px 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 64px 72px;
+      margin-left: 140px;
+      margin-top: 40px;
+    }
+
+    .metric-cell {
+      border-top: 1px solid var(--hairline);
+      padding-top: 28px;
+    }
+
+    .metric-label {
+      margin-top: 14px;
+      font-size: 21px;
+      font-weight: 500;
+      color: var(--ink-dark);
+    }
+
+    .metric-sub {
+      margin-top: 6px;
+      font-size: 16px;
+      color: var(--ink-muted);
+    }
+
+    /* Slide 12: Roadmap Alternating Timeline (Exact Figma Slide 17) */
+    .s12-body {
+      padding: 104px 128px 104px 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .timeline-stage {
+      position: relative;
+      height: 540px;
+      display: flex;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1.5px;
+      background: rgba(25, 24, 25, 0.35);
+    }
+
+    .timeline-nodes {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      width: 100%;
+      height: 100%;
+    }
+
+    .tl-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0 18px;
+    }
+
+    .tl-dot {
+      position: absolute;
+      top: 50%;
+      left: 18px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ink-dark);
+      transform: translateY(-50%);
+    }
+
+    .tl-dot.future {
+      background: var(--bg-light);
+      border: 3px solid var(--ink-dark);
+    }
+
+    .tl-tag {
+      position: absolute;
+      top: calc(50% + 22px);
+      left: 18px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .tl-col.bottom .tl-tag {
+      top: auto;
+      bottom: calc(50% + 22px);
+    }
+
+    .tl-card {
+      position: absolute;
+      left: 18px;
+      right: 12px;
+    }
+
+    .tl-col.top .tl-card {
+      bottom: calc(50% + 44px);
+    }
+
+    .tl-col.bottom .tl-card {
+      top: calc(50% + 44px);
+    }
+
+    .tl-card h4 {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ink-dark);
+      margin-bottom: 10px;
+      word-break: keep-all;
+    }
+
+    .tl-card p {
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--ink-muted);
+      word-break: keep-all;
+    }
+
+    .tl-status {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .tl-status.done {
+      background: #191819;
+      color: #FFFFFF;
+    }
+
+    .tl-status.next {
+      border: 1px solid #191819;
+      color: #191819;
+    }
+
+    /* Slide 13: Live Demo Dark (Exact Figma Slide 26 Vibe) */
+    .s13-body {
+      padding: 120px 140px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .demo-steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+      width: 100%;
+      margin-top: 72px;
+      text-align: left;
+    }
+
+    .demo-card {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.03);
+      padding: 38px 36px;
+    }
+
+    .demo-step-num {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      letter-spacing: 0.12em;
+      color: var(--ink-light-muted);
+      margin-bottom: 18px;
+    }
+
+    .demo-card h4 {
+      font-size: 28px;
+      font-weight: 500;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+      word-break: keep-all;
+    }
+
+    .demo-card p {
+      font-size: 19px;
+      line-height: 1.6;
+      color: var(--ink-light-muted);
+      word-break: keep-all;
+    }
+
+    .demo-cmd {
+      margin-top: 56px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 14px 32px;
+      letter-spacing: 0.02em;
+    }
+
+    /* Slide 14: Thank You (Exact Figma Slide 27) */
+    .s14-body {
+      padding: 96px 128px 116px 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s14-bottom {
+      margin-bottom: 16px;
+    }
+
+    .s14-thanks {
+      font-size: 124px;
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      color: var(--ink-dark);
+      margin-bottom: 64px;
+    }
+
+    .s14-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 340px);
+      gap: 48px;
+      padding-top: 36px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .s14-col small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-subtle);
+      margin-bottom: 12px;
+    }
+
+    .s14-col p {
+      font-size: 20px;
+      line-height: 1.6;
+      color: var(--ink-dark);
+    }
+
+    /* =====================================================================
+       PRESENTATION HUD & OVERVIEW GRID
+       ===================================================================== */
+    #hud {
+      position: fixed;
+      left: 24px;
+      bottom: 20px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(25, 24, 25, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      transition: opacity 200ms ease;
+    }
+
+    #hud button {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.82);
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    #hud button:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+
+    #hud .hud-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    #progress-bar {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      background: #FFFFFF;
+      mix-blend-mode: difference;
+      z-index: 60;
+      transition: width 260ms ease;
+    }
+
+    /* Overview Grid Mode (Press G) */
+    #overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(17, 17, 17, 0.96);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      padding: 32px 44px;
+      overflow-y: auto;
+    }
+
+    #overview-modal.open {
+      display: flex;
+    }
+
+    .ov-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+      color: #FFFFFF;
+    }
+
+    .ov-header h3 {
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .ov-close {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .ov-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .ov-item {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 18px 20px;
+      background: #1C1C1C;
+      color: #FFFFFF;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+
+    .ov-item:hover {
+      border-color: rgba(255, 255, 255, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .ov-item.current {
+      border-color: #FFFFFF;
+      background: #262626;
+    }
+
+    .ov-item-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #A3A3A3;
+      margin-bottom: 8px;
+    }
+
+    .ov-item-title {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: #FFFFFF;
+    }
+
+    /* Print / PDF Export */
+    @media print {
+      @page {
+        size: 1920px 1080px landscape;
+        margin: 0;
+      }
+      html, body {
+        overflow: visible;
+        background: #FFFFFF;
+      }
+      #hud, #progress-bar, #overview-modal {
+        display: none !important;
+      }
+      #deck-viewport {
+        position: static;
+        display: block;
+      }
+      #deck-stage {
+        transform: none !important;
+        width: 1920px;
+        height: auto;
+        box-shadow: none;
+        overflow: visible;
+      }
+      .slide {
+        position: relative !important;
+        opacity: 1 !important;
+        transform: none !important;
+        pointer-events: auto !important;
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Reusable SVG Symbols -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- RepoPick Minimalist Geometric Mark (Creatable Style) -->
+      <symbol id="repopick-mark" viewBox="0 0 32 32">
+        <rect x="4" y="6" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M12 6V4a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="M8.5 16.5L11 19l5.5-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="icon-check-badge" viewBox="0 0 32 32">
+        <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path d="M10.5 16.5L14.2 20.2L21.8 12.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <div id="deck-viewport">
+    <main id="deck-stage" aria-label="RepoPick Pitch Deck">
+
+      <!-- =================================================================
+           SLIDE 01 : COVER (Dark #191819 — Figma Template 01)
+           ================================================================= -->
+      <section class="slide theme-dark active" data-title="Cover — RepoPick">
+        <div class="slide-body s01-body">
+          <!-- Organic Topographic Contour Lines (Signature Creatable Cover Motif) -->
+          <svg class="s01-topo" viewBox="0 0 900 1080" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M360 -40C290 120 210 210 230 370C250 530 150 610 190 780C230 950 380 1010 470 1120" stroke="rgba(255,255,255,0.22)" stroke-width="1.3"/>
+            <path d="M430 -40C350 115 270 215 290 375C310 535 215 620 260 785C305 950 445 1005 535 1120" stroke="rgba(255,255,255,0.28)" stroke-width="1.3"/>
+            <path d="M500 -40C415 110 335 220 355 380C375 540 285 630 335 790C385 950 510 1000 600 1120" stroke="rgba(255,255,255,0.34)" stroke-width="1.3"/>
+            <path d="M575 -40C485 105 405 230 425 385C445 540 360 640 415 795C470 950 580 995 670 1120" stroke="rgba(255,255,255,0.38)" stroke-width="1.4"/>
+            <path d="M655 -40C560 100 480 240 500 390C520 540 440 650 500 800C560 950 655 990 745 1120" stroke="rgba(255,255,255,0.34)" stroke-width="1.3"/>
+            <path d="M735 -40C635 95 560 250 580 400C600 550 525 660 590 805C655 950 735 985 820 1120" stroke="rgba(255,255,255,0.28)" stroke-width="1.3"/>
+            <path d="M815 -40C715 90 645 260 665 410C685 560 615 670 685 815C755 960 815 980 895 1120" stroke="rgba(255,255,255,0.22)" stroke-width="1.3"/>
+            <path d="M885 40C795 170 730 290 755 435C780 580 715 695 790 840C845 945 880 985 940 1090" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+            <path d="M295 -40C225 125 145 205 165 365C185 525 90 605 130 775C170 945 310 1015 400 1120" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+          </svg>
+
+          <div class="brand-lockup" style="position:relative; z-index:2;">
+            <svg width="46" height="46" aria-hidden="true"><use href="#repopick-mark" /></svg>
+            <span class="brand-wordmark">repopick</span>
+          </div>
+
+          <div class="s01-content">
+            <span class="kicker">PITCH DECK · PRODUCT OVERVIEW</span>
+            <h1 class="h1-hero">
+              GitHub 레퍼런스<br />
+              개인화 카드 스크리닝
+            </h1>
+            <p class="s01-sub">
+              지금 하려는 과제에 맞는 오픈소스 리포지토리만<br />
+              플래시카드 한 장씩, 투명한 규칙 기반으로 선별하는 리서치 도구
+            </p>
+            <div class="s01-meta-row">
+              <span>NEXT.JS 15 · TYPESCRIPT</span>
+              <span class="s01-meta-dot"></span>
+              <span>ZERO-LLM RULE ENGINE</span>
+              <span class="s01-meta-dot"></span>
+              <span>STATELESS LOCALSTORAGE</span>
+            </div>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 01/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 02 : MISSION STATEMENT (Light #F1F1F1 — Figma Template 02)
+           ================================================================= -->
+      <section class="slide theme-light" data-title="Mission Statement">
+        <div class="slide-body centered-statement">
+          <span class="kicker">MISSION STATEMENT</span>
+          <h2 class="h3-statement" style="max-width: 1320px;">
+            수만 개의 GitHub 리포지토리 속에서,<br />
+            블랙박스 AI의 추측이 아닌 <strong>투명한 규칙과 직관적인 카드 판단</strong>으로<br />
+            지금 내 과제에 꼭 맞는 레퍼런스만 가장 빠르게 골라냅니다.
+          </h2>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 02/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 03 : PROBLEM (White Split — Figma Template 03)
+           ================================================================= -->
+      <section class="slide theme-white" data-title="Problem">
+        <div class="slide-body split-50">
+          <div class="s03-left">
+            <div>
+              <span class="kicker">PROBLEM</span>
+              <h2 class="h2-medium">
+                GitHub 정보는 넘치지만,<br />
+                내 과제에 맞는 레포를<br />
+                고르기 어렵습니다
+              </h2>
+            </div>
+
+            <div class="s03-stat-row">
+              <div class="stat-ring">
+                <svg viewBox="0 0 180 180" width="176" height="176">
+                  <circle cx="90" cy="90" r="80" fill="none" stroke="rgba(25,24,25,0.12)" stroke-width="5" />
+                  <circle cx="90" cy="90" r="80" fill="none" stroke="#191819" stroke-width="5"
+                          stroke-dasharray="502.6" stroke-dashoffset="100" stroke-linecap="round"
+                          transform="rotate(-90 90 90)" />
+                </svg>
+                <div class="stat-ring-value">80%</div>
+              </div>
+              <div class="s03-stat-copy">
+                <h4>탐색 시간의 대부분이 '거르는 과정'에 소모됩니다</h4>
+                <p>
+                  검색 결과에서 탭을 수십 개 열고 긴 README를 훑는 피로도가 높으며,
+                  단순 Star 순위는 내가 선호하거나 제외하고 싶은 기술 키워드를 학습하지 못합니다.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="s03-right">
+            <span class="kicker" style="color:#888888; margin-bottom:24px;">CURRENT WORKFLOW FRICTION</span>
+            <div class="overload-stack">
+              <div class="overload-card dim">
+                <div>
+                  <div class="overload-label">TAB 01 ~ 14 · GITHUB SEARCH</div>
+                  <div class="overload-title">단순 Star 내림차순 검색 결과</div>
+                  <div class="overload-desc">오래되거나 유지보수가 중단된 거대 레포가 상단을 독점</div>
+                </div>
+                <span class="overload-badge">NO CONTEXT</span>
+              </div>
+              <div class="overload-card warn">
+                <div>
+                  <div class="overload-label">TAB 15 ~ 23 · LONG README FATIGUE</div>
+                  <div class="overload-title">반복적인 컨텍스트 스위칭과 판단 피로</div>
+                  <div class="overload-desc">언어·라이선스·최근 커밋을 일일이 대조하다 결국 의사결정 지연</div>
+                </div>
+                <span class="overload-badge">HIGH COST</span>
+              </div>
+              <div class="overload-card">
+                <div>
+                  <div class="overload-label">AI CHAT RECOMMENDATIONS</div>
+                  <div class="overload-title">근거 불명확 및 존재하지 않는 레포 추천</div>
+                  <div class="overload-desc">선호 패턴이 내 프로필로 축적되지 않고, 팀 공유용 비교표 작성은 별도 수작업</div>
+                </div>
+                <span class="overload-badge">BLACK BOX</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 03/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 04 : SOLUTION (White 3 Pillars — Figma Template 04)
+           ================================================================= -->
+      <section class="slide theme-white" data-title="Solution">
+        <div class="slide-body s04-body">
+          <div>
+            <span class="kicker">SOLUTION</span>
+            <h2 class="h2-title" style="max-width: 1280px;">
+              과제 입력부터 개인화 레퍼런스 덱까지,<br />
+              카드 한 장씩 3초 만에 선별합니다
+            </h2>
+          </div>
+
+          <div class="pillars-3">
+            <div class="pillar">
+              <svg class="pillar-icon"><use href="#icon-check-badge" /></svg>
+              <h3>과제 기반 즉시 시작</h3>
+              <p>
+                복잡한 검색 쿼리 대신 지금 하려는 과제를 자연어로 입력하거나
+                3가지 도메인 프리셋(퀀트·백엔드·시각화)을 선택하면 규칙 기반 사전이
+                핵심 키워드를 즉시 추출합니다.
+              </p>
+            </div>
+            <div class="pillar">
+              <svg class="pillar-icon"><use href="#icon-check-badge" /></svg>
+              <h3>앞/뒤 플래시카드 3갈래 분류</h3>
+              <p>
+                앞면에서 이름·설명·매칭 키워드 칩을 빠르게 확인하고,
+                뒷면에서 추천 근거·Stars·최근 업데이트·라이선스·git clone 명령을 본 뒤
+                <strong>채택 / 보류 / 패스</strong>로 분류합니다.
+              </p>
+            </div>
+            <div class="pillar">
+              <svg class="pillar-icon"><use href="#icon-check-badge" /></svg>
+              <h3>투명한 규칙 랭킹 &amp; 즉시 공유</h3>
+              <p>
+                LLM 호출 없이 <code>채택 +1.0 / 패스 -0.5</code> 가중치가
+                키워드 프로필에 실시간 누적되어 다음 카드를 재정렬하고,
+                최종 추천 목록을 Markdown으로 원클릭 복사합니다.
+              </p>
+            </div>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 04/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 05 : PRODUCT WALKTHROUGH (Light Split + Live Mockup — Figma 11)
+           ================================================================= -->
+      <section class="slide theme-light" data-title="Product Experience">
+        <div class="slide-body s05-grid">
+          <!-- Interactive RepoPick UI Mockup -->
+          <div class="browser-frame">
+            <div class="browser-bar">
+              <div class="browser-dots"><span></span><span></span><span></span></div>
+              <div class="browser-url">repopick.app/screen</div>
+              <div style="width:48px;"></div>
+            </div>
+            <div class="browser-content">
+              <div class="mock-progress-box">
+                <div class="mock-progress-top">
+                  <span style="color:#A5B4FC; font-weight:600;">20장 중 8장</span>
+                  <span style="color:#C7D2FE; background:rgba(99,102,241,0.22); padding:4px 12px; border-radius:8px; font-size:13px;">레퍼런스 덱 보기 →</span>
+                </div>
+                <div style="font-size:13px; color:#94A3B8;">과제: 논문 속 팩터 전략을 백테스트할 파이썬 레퍼런스 찾기</div>
+                <div class="mock-progress-track"><div class="mock-progress-fill"></div></div>
+              </div>
+
+              <div class="mock-card" id="interactive-mock-card">
+                <div class="mock-card-top">
+                  <span class="mock-face-pill" id="mock-face-label">앞면 · 핵심 요약</span>
+                  <button type="button" class="mock-flip-btn" id="mock-flip-trigger">↻ 뒤집기 (클릭 체험)</button>
+                </div>
+
+                <!-- Front Face -->
+                <div id="mock-front">
+                  <div class="mock-repo-name">langchain-ai/langgraph</div>
+                  <div class="mock-desc-box">
+                    Build resilient language agents as graphs. 상태 기반 멀티 스텝 워크플로우와 도구 호출 에이전트를 구성하는 Python 프레임워크.
+                  </div>
+                  <div style="font-size:12px; color:#94A3B8; margin-bottom:10px;">키워드 (강조된 태그는 과제·프로필과 매칭됨)</div>
+                  <div class="mock-chips">
+                    <span class="mock-chip matched">#python</span>
+                    <span class="mock-chip matched">#agent</span>
+                    <span class="mock-chip matched">#workflow</span>
+                    <span class="mock-chip">#ai</span>
+                    <span class="mock-chip">#graph</span>
+                  </div>
+                </div>
+
+                <!-- Back Face (Hidden by default, toggleable!) -->
+                <div id="mock-back" style="display:none;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                    <div class="mock-repo-name" style="font-size:23px; margin:0;">langchain-ai/langgraph</div>
+                    <span style="font-family:var(--font-mono); font-size:13px; color:#C7D2FE; background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.35); padding:4px 10px; border-radius:8px;">Score +4.0</span>
+                  </div>
+                  <div class="mock-desc-box" style="padding:12px 16px; margin-bottom:14px;">
+                    <div style="font-size:12px; font-weight:600; color:#6EE7B7; margin-bottom:4px;">추천 근거</div>
+                    <div style="font-size:14px; color:#CBD5E1;">매칭 키워드: #python, #agent, #workflow (가중치 합 +4.0)</div>
+                  </div>
+                  <div class="mock-meta-grid">
+                    <div class="mock-meta-cell"><small>Stars</small><strong style="color:#FCD34D;">★ 14.2k</strong></div>
+                    <div class="mock-meta-cell"><small>최근 업데이트</small><strong>2026-11-28</strong></div>
+                    <div class="mock-meta-cell"><small>License</small><strong>MIT</strong></div>
+                  </div>
+                  <div class="mock-clone">git clone https://github.com/langchain-ai/langgraph.git</div>
+                </div>
+
+                <div class="mock-actions">
+                  <div class="mock-act no">✕ 패스</div>
+                  <div class="mock-act hold">◷ 보류</div>
+                  <div class="mock-act yes">✓ 채택</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Narrative -->
+          <div>
+            <span class="kicker">PRODUCT EXPERIENCE</span>
+            <h2 class="h2-medium">
+              3개 화면으로 끝나는<br />
+              초경량 스크리닝 흐름
+            </h2>
+
+            <div class="flow-steps">
+              <div class="flow-step">
+                <span class="flow-num">01</span>
+                <div>
+                  <h4>온보딩 ( / )</h4>
+                  <p>과제 입력 또는 <strong>예시 과제로 체험하기</strong> 원클릭으로 외부 API 지연 없이 즉시 덱 시작.</p>
+                </div>
+              </div>
+              <div class="flow-step">
+                <span class="flow-num">02</span>
+                <div>
+                  <h4>플래시카드 스크리닝 ( /screen )</h4>
+                  <p>앞면 요약 → 뒷면 근거 확인 후 버튼 또는 화살표 키(←/→)로 빠르게 분류.</p>
+                </div>
+              </div>
+              <div class="flow-step">
+                <span class="flow-num">03</span>
+                <div>
+                  <h4>개인화 추천 덱 ( /picks )</h4>
+                  <p>점수 내림차순 추천 목록, Top 10 키워드 프로필 시각화 및 Markdown 원클릭 복사.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 05/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 06 : KEY FEATURES (Light 3x3 Icon Grid — Figma Template 13)
+           ================================================================= -->
+      <section class="slide theme-light" data-title="Key Features">
+        <div class="slide-body s06-body">
+          <div>
+            <span class="kicker">KEY FEATURES</span>
+            <h2 class="h2-medium">구현된 핵심 기능과 설계 원칙</h2>
+          </div>
+
+          <div class="features-3x3">
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <div><h4>즉시 체험 모드</h4><p>로그인·API 호출 없이 퀀트 예시 덱으로 1초 만에 스크리닝 시작</p></div>
+            </div>
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+              <div><h4>3종 도메인 프리셋</h4><p>퀀트 리서치 · 백엔드 JWT 공부 · 시계열 데이터 시각화 템플릿</p></div>
+            </div>
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <div><h4>규칙 기반 키워드 추출</h4><p>21개 도메인 정규식 사전 + 영문 토큰 파싱으로 LLM 없이 키워드 도출</p></div>
+            </div>
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+              <div><h4>앞/뒤 플래시카드</h4><p>앞면 핵심 요약, 뒷면 추천 근거·Stars·라이선스·git clone 제공</p></div>
+            </div>
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <div><h4>3갈래 분류 &amp; 단축키</h4><p>채택(+1.0) · 보류(0) · 패스(-0.5) 버튼 및 키보드 ←/→ 보조 제어</p></div>
+            </div>
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <div><h4>실시간 개인화 재랭킹</h4><p>결정 즉시 가중치를 갱신해 남은 카드와 최종 목록을 동적 정렬</p></div>
+            </div>
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+              <div><h4>Top 10 키워드 프로필</h4><p>긍정/부정 누적 가중치를 시각화해 내 기술 관심사를 투명하게 확인</p></div>
+            </div>
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <div><h4>Markdown 원클릭 복사</h4><p>선별된 레포·점수·키워드 프로필을 Notion과 기술 노트에 즉시 붙여넣기</p></div>
+            </div>
+            <div class="feat-item">
+              <svg class="feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <div><h4>Stateless &amp; 자동 Fallback</h4><p>localStorage 상태 관리 + GitHub API 한도 초과 시 20개 fixture 자동 전환</p></div>
+            </div>
+          </div>
+
+          <div class="s06-footer-line">
+            Zero-LLM · Zero-Login · Zero-Server-DB — 누구나 즉시 실행하고 검증 가능한 구조
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 06/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 07 : SYSTEM DESIGN (White + #F1F1F1 Diagram — Figma 16)
+           ================================================================= -->
+      <section class="slide theme-white" data-title="System Design">
+        <div class="slide-body s07-grid">
+          <div class="s07-left">
+            <span class="kicker">PRODUCT ARCHITECTURE</span>
+            <h2 class="h2-title" style="margin-bottom:28px;">System Design</h2>
+            <p class="body-md">
+              서버 DB 의존성(SQLite)을 제거하고 브라우저 <code>localStorage</code>와
+              Stateless Next.js API로 전환하여 Vercel 등 서버리스 환경에서도
+              지연 없이 안정적으로 동작하도록 설계했습니다.
+            </p>
+
+            <div class="s07-stack-list">
+              <div class="s07-stack-row"><span>Framework</span><span>Next.js 15 (App Router) · React 19</span></div>
+              <div class="s07-stack-row"><span>Language</span><span>TypeScript 5.7 · Tailwind CSS v4</span></div>
+              <div class="s07-stack-row"><span>State</span><span>Browser localStorage (Stateless API)</span></div>
+              <div class="s07-stack-row"><span>Data Source</span><span>GitHub Search API + 20 Local Fixtures</span></div>
+              <div class="s07-stack-row"><span>Testing</span><span>Vitest (Scoring · GitHub · Storage · Keywords)</span></div>
+            </div>
+          </div>
+
+          <div class="s07-canvas">
+            <!-- Crisp Monochrome Architecture Flowchart SVG -->
+            <svg viewBox="0 0 980 760" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RepoPick System Architecture">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#191819" />
+                </marker>
+              </defs>
+
+              <!-- Layer 1: Client / Browser -->
+              <rect x="40" y="30" width="900" height="170" rx="12" fill="#FFFFFF" stroke="#191819" stroke-width="1.5" />
+              <text x="70" y="68" font-family="JetBrains Mono, monospace" font-size="14" fill="#777777" letter-spacing="1.5">CLIENT · NEXT.JS APP ROUTER</text>
+
+              <rect x="70" y="90" width="240" height="82" rx="8" fill="#F1F1F1" stroke="#191819" stroke-width="1.2" />
+              <text x="190" y="124" text-anchor="middle" font-size="18" font-weight="600" fill="#191819">/ 온보딩</text>
+              <text x="190" y="150" text-anchor="middle" font-size="14" fill="#555555">과제 입력 · 프리셋 · 키워드 추출</text>
+
+              <rect x="370" y="90" width="240" height="82" rx="8" fill="#191819" />
+              <text x="490" y="124" text-anchor="middle" font-size="18" font-weight="600" fill="#FFFFFF">/screen 플래시카드</text>
+              <text x="490" y="150" text-anchor="middle" font-size="14" fill="#CCCCCC">앞/뒤 전환 · 채택 / 보류 / 패스</text>
+
+              <rect x="670" y="90" width="240" height="82" rx="8" fill="#F1F1F1" stroke="#191819" stroke-width="1.2" />
+              <text x="790" y="124" text-anchor="middle" font-size="18" font-weight="600" fill="#191819">/picks 레퍼런스 덱</text>
+              <text x="790" y="150" text-anchor="middle" font-size="14" fill="#555555">점수순 추천 · Top 10 · MD 복사</text>
+
+              <line x1="310" y1="131" x2="362" y2="131" stroke="#191819" stroke-width="1.5" marker-end="url(#arrow)" />
+              <line x1="610" y1="131" x2="662" y2="131" stroke="#191819" stroke-width="1.5" marker-end="url(#arrow)" />
+
+              <!-- Layer 2: Browser State + Stateless APIs -->
+              <rect x="40" y="275" width="420" height="190" rx="12" fill="#FFFFFF" stroke="#191819" stroke-width="1.5" />
+              <text x="70" y="313" font-family="JetBrains Mono, monospace" font-size="14" fill="#777777" letter-spacing="1.5">BROWSER STATE · LOCALSTORAGE</text>
+              <text x="70" y="352" font-size="19" font-weight="600" fill="#191819">repopick_state_v1</text>
+              <text x="70" y="384" font-family="JetBrains Mono, monospace" font-size="14" fill="#555555">• task: string, startedAt: number</text>
+              <text x="70" y="410" font-family="JetBrains Mono, monospace" font-size="14" fill="#555555">• repos: RepoCard[], decisions: Decision[]</text>
+              <text x="70" y="436" font-family="JetBrains Mono, monospace" font-size="14" fill="#555555">• weights: Record&lt;keyword, number&gt;</text>
+
+              <rect x="520" y="275" width="420" height="190" rx="12" fill="#FFFFFF" stroke="#191819" stroke-width="1.5" />
+              <text x="550" y="313" font-family="JetBrains Mono, monospace" font-size="14" fill="#777777" letter-spacing="1.5">STATELESS API ROUTES</text>
+              <text x="550" y="352" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="#191819">POST /api/profile</text>
+              <text x="735" y="352" font-size="14" fill="#555555">키워드 시드 &amp; 검색</text>
+              <text x="550" y="386" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="#191819">POST /api/cards</text>
+              <text x="735" y="386" font-size="14" fill="#555555">미결정 카드 실시간 랭킹</text>
+              <text x="550" y="420" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="#191819">POST /api/picks</text>
+              <text x="735" y="420" font-size="14" fill="#555555">추천 목록 · Top 10 프로필</text>
+              <text x="550" y="448" font-size="13" fill="#888888">* 서버 파일 쓰기 없음 — 100% 무상태 처리</text>
+
+              <!-- Vertical connectors L1 -> L2 -->
+              <line x1="250" y1="200" x2="250" y2="267" stroke="#191819" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+              <line x1="730" y1="200" x2="730" y2="267" stroke="#191819" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)" />
+              <line x1="460" y1="370" x2="512" y2="370" stroke="#191819" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)" />
+
+              <!-- Layer 3: Pure Scoring Engine & Data Sources -->
+              <rect x="40" y="540" width="420" height="185" rx="12" fill="#191819" />
+              <text x="66" y="578" font-family="JetBrains Mono, monospace" font-size="13" fill="#A3A3A3" letter-spacing="1.2">PURE SCORING ENGINE · scoring.ts</text>
+              <text x="66" y="616" font-size="18" font-weight="600" fill="#FFFFFF">Zero-LLM 투명한 가중치 연산</text>
+              <text x="66" y="648" font-family="JetBrains Mono, monospace" font-size="12.5" fill="#D4D4D4">채택: +1.0  |  보류: 0.0  |  패스: -0.5</text>
+              <text x="66" y="678" font-family="JetBrains Mono, monospace" font-size="13" fill="#A3A3A3">scoreRepo() = Σ weights[topic ∪ language]</text>
+              <text x="66" y="704" font-family="JetBrains Mono, monospace" font-size="13" fill="#A3A3A3">rankRepos() = score DESC, stars DESC</text>
+
+              <rect x="520" y="540" width="420" height="185" rx="12" fill="#FFFFFF" stroke="#191819" stroke-width="1.5" />
+              <text x="546" y="578" font-family="JetBrains Mono, monospace" font-size="13" fill="#777777" letter-spacing="1.2">EXTERNAL DATA + FALLBACK</text>
+              <text x="546" y="616" font-size="18" font-weight="600" fill="#191819">GitHub Search API (/search/repositories)</text>
+              <text x="546" y="646" font-size="15" fill="#555555">선택적 GITHUB_TOKEN 지원 · stars 내림차순 조회</text>
+              <rect x="546" y="666" width="368" height="40" rx="6" fill="#F1F1F1" stroke="#191819" stroke-dasharray="4 3" />
+              <text x="730" y="691" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#191819">403 / 429 / 오프라인 → 20개 Fixture 자동 전환</text>
+
+              <!-- Vertical connectors L2 -> L3 -->
+              <line x1="250" y1="465" x2="250" y2="532" stroke="#191819" stroke-width="1.5" marker-end="url(#arrow)" />
+              <line x1="730" y1="465" x2="730" y2="532" stroke="#191819" stroke-width="1.5" marker-end="url(#arrow)" />
+            </svg>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 07/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 08 : WHY NOW (Dark Impact Statement — Figma Template 06)
+           ================================================================= -->
+      <section class="slide theme-dark" data-title="Why Now">
+        <div class="slide-body centered-statement">
+          <span class="kicker">WHY NOW</span>
+          <h2 class="h3-statement" style="max-width: 1340px;">
+            AI 코딩 도구의 확산으로<br />
+            오픈소스 리포지토리는 폭발적으로 늘고 있습니다.<br /><br />
+            지금 필요한 것은 또 하나의 블랙박스 추천이 아니라,<br />
+            개발자가 <strong>근거를 확인하고 3초 안에 직접 선별</strong>하는 도구입니다.
+          </h2>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 08/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 09 : MARKET & TARGET OPPORTUNITY (Split Concentric — Figma 07)
+           ================================================================= -->
+      <section class="slide theme-light" data-title="Target & Market">
+        <div class="slide-body s09-grid">
+          <div class="s09-left">
+            <div>
+              <span class="kicker">MARKET OPPORTUNITY</span>
+              <h2 class="h2-medium">
+                Git 기반 기술 레퍼런스가<br />
+                필요한 모든 개발자와<br />
+                리서처를 위한 도구
+              </h2>
+            </div>
+
+            <div class="s09-segments">
+              <div class="s09-seg">
+                <strong>실무 개발자</strong>
+                <span>신규 기능 구현 전 검증된 오픈소스 라이브러리·보일러플레이트 신속 비교</span>
+              </div>
+              <div class="s09-seg">
+                <strong>AI · 퀀트 연구자</strong>
+                <span>논문 구현체·백테스트 프레임워크 등 재현 가능한 코드 레퍼런스 큐레이션</span>
+              </div>
+              <div class="s09-seg">
+                <strong>학습자 · 해커톤 팀</strong>
+                <span>특정 주제 학습용 예제 레포를 2분 안에 선별해 팀 Notion에 즉시 공유</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Signature Creatable Concentric Monochrome Circles -->
+          <div class="s09-right">
+            <svg viewBox="0 0 700 700" width="680" height="680" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TAM SAM SOM Concentric Circles">
+              <!-- Outer TAM -->
+              <circle cx="350" cy="350" r="320" fill="#2E2D2E" />
+              <text x="350" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="#A3A3A3" letter-spacing="2">TAM · GLOBAL GITHUB DEVELOPERS</text>
+              <text x="350" y="160" text-anchor="middle" font-size="48" font-weight="400" fill="#FFFFFF">100M+</text>
+
+              <!-- Middle SAM -->
+              <circle cx="350" cy="450" r="220" fill="#4B4A4B" />
+              <text x="350" y="302" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" fill="#D4D4D4" letter-spacing="2">SAM · ACTIVE OSS EVALUATORS</text>
+              <text x="350" y="354" text-anchor="middle" font-size="44" font-weight="400" fill="#FFFFFF">15M+</text>
+
+              <!-- Inner SOM -->
+              <circle cx="350" cy="545" r="125" fill="#6D6C6D" />
+              <text x="350" y="514" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#F1F1F1" letter-spacing="1.8">SOM · EARLY ADOPTERS</text>
+              <text x="350" y="564" text-anchor="middle" font-size="40" font-weight="500" fill="#FFFFFF">150K+</text>
+              <text x="350" y="596" text-anchor="middle" font-size="14" fill="#E5E5E5">국내 개발·리서치 커뮤니티</text>
+            </svg>
+            <div class="s09-footnote">* GitHub Octoverse 기반 방향성 추정치 (발표 목적에 맞춰 수치 조정 가능)</div>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 09/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 10 : COMPETITIVE POSITIONING (2x2 Matrix — Figma Template 10)
+           ================================================================= -->
+      <section class="slide theme-light" data-title="Competitive Positioning">
+        <div class="slide-body s10-body">
+          <div>
+            <span class="kicker">COMPETITIVE LANDSCAPE</span>
+            <h2 class="h2-medium" style="font-size:52px;">탐색 마찰은 최소화하고, 개인화 투명성은 극대화합니다</h2>
+          </div>
+
+          <div class="matrix-wrap">
+            <svg viewBox="0 0 1580 760" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2x2 Competitive Matrix">
+              <defs>
+                <marker id="axis-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#191819" />
+                </marker>
+              </defs>
+
+              <!-- Vertical Axis -->
+              <line x1="790" y1="680" x2="790" y2="85" stroke="#191819" stroke-width="1.6" marker-end="url(#axis-arrow)" marker-start="url(#axis-arrow)" />
+              <!-- Horizontal Axis -->
+              <line x1="120" y1="382" x2="1460" y2="382" stroke="#191819" stroke-width="1.6" marker-end="url(#axis-arrow)" marker-start="url(#axis-arrow)" />
+
+              <!-- Axis Labels -->
+              <text x="790" y="48" text-anchor="middle" font-size="22" font-weight="600" fill="#191819">투명한 근거 · 1초 플래시카드 판단</text>
+              <text x="790" y="726" text-anchor="middle" font-size="20" font-weight="500" fill="#666666">높은 탐색 피로 · 블랙박스 추천</text>
+              <text x="120" y="424" text-anchor="start" font-size="20" font-weight="500" fill="#666666">정적 리스트 · 수동 검색</text>
+              <text x="1460" y="424" text-anchor="end" font-size="22" font-weight="600" fill="#191819">실시간 개인화 랭킹</text>
+
+              <!-- Competitors -->
+              <!-- Top-Left -->
+              <g transform="translate(420, 220)">
+                <rect x="-130" y="-34" width="260" height="68" rx="34" fill="#FFFFFF" stroke="rgba(25,24,25,0.25)" stroke-width="1.2" />
+                <text x="0" y="7" text-anchor="middle" font-size="20" font-weight="500" fill="#333333">GitHub Trending</text>
+              </g>
+
+              <!-- Bottom-Left -->
+              <g transform="translate(340, 500)">
+                <rect x="-135" y="-34" width="270" height="68" rx="34" fill="#FFFFFF" stroke="rgba(25,24,25,0.25)" stroke-width="1.2" />
+                <text x="0" y="7" text-anchor="middle" font-size="20" font-weight="500" fill="#333333">GitHub Search</text>
+              </g>
+              <g transform="translate(590, 600)">
+                <rect x="-140" y="-34" width="280" height="68" rx="34" fill="#FFFFFF" stroke="rgba(25,24,25,0.25)" stroke-width="1.2" />
+                <text x="0" y="7" text-anchor="middle" font-size="20" font-weight="500" fill="#333333">Awesome Lists / Stars</text>
+              </g>
+
+              <!-- Bottom-Right -->
+              <g transform="translate(1160, 560)">
+                <rect x="-175" y="-36" width="350" height="72" rx="36" fill="#FFFFFF" stroke="rgba(25,24,25,0.25)" stroke-width="1.2" />
+                <text x="0" y="-2" text-anchor="middle" font-size="20" font-weight="500" fill="#333333">ChatGPT / LLM 추천</text>
+                <text x="0" y="21" text-anchor="middle" font-size="14" fill="#777777">근거 불명확 · 할루시네이션 위험</text>
+              </g>
+
+              <!-- Top-Right: RepoPick Highlight -->
+              <g transform="translate(1220, 195)">
+                <rect x="-200" y="-56" width="400" height="112" rx="18" fill="#191819" />
+                <text x="0" y="-8" text-anchor="middle" font-size="30" font-weight="600" fill="#FFFFFF">RepoPick</text>
+                <text x="0" y="26" text-anchor="middle" font-size="16" fill="#CCCCCC">규칙 기반 실시간 랭킹 · 앞/뒤 근거 카드</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 10/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 11 : TRACTION & BUILD STATUS (3x2 Big Numbers — Figma 05)
+           ================================================================= -->
+      <section class="slide theme-light" data-title="Build Status & Metrics">
+        <div class="slide-body s11-body">
+          <div>
+            <span class="kicker">TRACTION &amp; CURRENT BUILD</span>
+            <h2 class="h2-title">현재 저장소에 구축된 MVP 현황</h2>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-cell">
+              <div class="pull-number">12<span style="font-size:56px; color:var(--ink-subtle);">/22</span></div>
+              <div class="metric-label">완료된 User Stories</div>
+              <div class="metric-sub">US-001 ~ US-012 구현·검증 완료</div>
+            </div>
+            <div class="metric-cell">
+              <div class="pull-number">0원</div>
+              <div class="metric-label">LLM 추론·운영 비용</div>
+              <div class="metric-sub">100% 규칙 기반 키워드 가중치 엔진</div>
+            </div>
+            <div class="metric-cell">
+              <div class="pull-number">4개</div>
+              <div class="metric-label">Stateless API &amp; 테스트 스위트</div>
+              <div class="metric-sub">Vitest 기반 핵심 모듈 단위 테스트</div>
+            </div>
+            <div class="metric-cell">
+              <div class="pull-number">20+</div>
+              <div class="metric-label">오프라인 Fallback Fixture</div>
+              <div class="metric-sub">API 한도 초과·오프라인 시 무중단 전환</div>
+            </div>
+            <div class="metric-cell">
+              <div class="pull-number">3갈래</div>
+              <div class="metric-label">플래시카드 분류 체계</div>
+              <div class="metric-sub">채택(+1.0) · 보류(0) · 패스(-0.5)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="pull-number">2분</div>
+              <div class="metric-label">End-to-End 데모 완주</div>
+              <div class="metric-sub">과제 입력 → 스크리닝 → Markdown 공유</div>
+            </div>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 11/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 12 : DEVELOPMENT ROADMAP (Alternating Timeline — Figma 17)
+           ================================================================= -->
+      <section class="slide theme-light" data-title="Development Roadmap">
+        <div class="slide-body s12-body">
+          <div>
+            <span class="kicker">DEVELOPMENT ROADMAP</span>
+            <h2 class="h2-medium">
+              검증된 MVP에서 완성형<br />
+              레퍼런스 큐레이션 플랫폼으로
+            </h2>
+          </div>
+
+          <div class="timeline-stage">
+            <div class="timeline-line"></div>
+            <div class="timeline-nodes">
+              <!-- Node 1 (Top) -->
+              <div class="tl-col top">
+                <div class="tl-card">
+                  <span class="tl-status done">DONE · US-001~009</span>
+                  <h4>핵심 스크리닝 MVP</h4>
+                  <p>GitHub 검색 클라이언트, 규칙 기반 스코어링, 온보딩·스크리닝·추천 3개 화면 완성</p>
+                </div>
+                <div class="tl-dot"></div>
+                <div class="tl-tag">CYCLE 1</div>
+              </div>
+
+              <!-- Node 2 (Bottom) -->
+              <div class="tl-col bottom">
+                <div class="tl-tag">CYCLE 2-A</div>
+                <div class="tl-dot"></div>
+                <div class="tl-card">
+                  <span class="tl-status done">DONE · US-010~012</span>
+                  <h4>Stateless &amp; 플래시카드</h4>
+                  <p>localStorage 상태 전환, 과제 기반 온보딩, 앞/뒤 뒤집기 + 채택/보류/패스 3갈래 분류</p>
+                </div>
+              </div>
+
+              <!-- Node 3 (Top) -->
+              <div class="tl-col top">
+                <div class="tl-card">
+                  <span class="tl-status next">NEXT · US-013~016</span>
+                  <h4>의사결정 고도화</h4>
+                  <p>보류 카드 2라운드, 채택 비교표·Notion Markdown, 라이선스·관리중단 배지, 소요시간 측정</p>
+                </div>
+                <div class="tl-dot future"></div>
+                <div class="tl-tag">CYCLE 2-B</div>
+              </div>
+
+              <!-- Node 4 (Bottom) -->
+              <div class="tl-col bottom">
+                <div class="tl-tag">CYCLE 2-C</div>
+                <div class="tl-dot future"></div>
+                <div class="tl-card">
+                  <span class="tl-status next">LAUNCH · US-017~019</span>
+                  <h4>배포 및 품질 자동화</h4>
+                  <p>Vercel 프로덕션 배포, 3단계 자동 점검(check:robot), 375px 모바일 반응형 최적화</p>
+                </div>
+              </div>
+
+              <!-- Node 5 (Top) -->
+              <div class="tl-col top">
+                <div class="tl-card">
+                  <span class="tl-status next">GROWTH · US-020~022</span>
+                  <h4>공유 &amp; 검증 모드</h4>
+                  <p>URL 덱 공유·채택 메모, AI 추천 목록 실존 검증 모드, README 기반 '먼저 볼 곳 3개' 안내</p>
+                </div>
+                <div class="tl-dot future"></div>
+                <div class="tl-tag">CYCLE 3</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 12/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 13 : LIVE DEMO SCENARIO (Dark Impact — Figma Template 26)
+           ================================================================= -->
+      <section class="slide theme-dark" data-title="2-Minute Live Demo">
+        <div class="slide-body s13-body">
+          <span class="kicker">LIVE DEMO · 3-STEP SCENARIO</span>
+          <h2 class="h2-title">지금 바로 2분 안에 검증할 수 있습니다</h2>
+
+          <div class="demo-steps">
+            <div class="demo-card">
+              <div class="demo-step-num">STEP 01 · 20 SEC</div>
+              <h4>예시 과제로 체험하기</h4>
+              <p>첫 화면(<code>/</code>)에서 버튼을 누르면 외부 API 호출 없이 퀀트 리서치 예시 덱으로 즉시 진입합니다.</p>
+            </div>
+            <div class="demo-card">
+              <div class="demo-step-num">STEP 02 · 60 SEC</div>
+              <h4>뒤집기 &amp; 3갈래 분류</h4>
+              <p><code>/screen</code>에서 매칭 키워드를 보고, 뒷면 근거를 확인한 뒤 <strong>채택 / 보류 / 패스</strong>로 카드를 넘깁니다.</p>
+            </div>
+            <div class="demo-card">
+              <div class="demo-step-num">STEP 03 · 40 SEC</div>
+              <h4>레퍼런스 덱 &amp; 복사</h4>
+              <p><code>/picks</code>에서 개인화 점수순 추천 목록과 Top 10 키워드 프로필을 확인하고 Markdown으로 복사합니다.</p>
+            </div>
+          </div>
+
+          <div class="demo-cmd">npm install &amp;&amp; npm run dev  →  http://localhost:3000</div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 13/14</span>
+        </aside>
+      </section>
+
+      <!-- =================================================================
+           SLIDE 14 : THANK YOU (Light #F1F1F1 — Figma Template 27)
+           ================================================================= -->
+      <section class="slide theme-light" data-title="Thank You">
+        <div class="slide-body s14-body">
+          <div class="brand-lockup">
+            <svg width="46" height="46" aria-hidden="true"><use href="#repopick-mark" /></svg>
+            <span class="brand-wordmark">repopick</span>
+          </div>
+
+          <div class="s14-bottom">
+            <h2 class="s14-thanks">Thank you</h2>
+            <div class="s14-cols">
+              <div class="s14-col">
+                <small>Repository</small>
+                <p>RepoPick (ralph/repo-card-screening)<br />github.com/&lt;your-org&gt;/repopick</p>
+              </div>
+              <div class="s14-col">
+                <small>Architecture</small>
+                <p>Next.js 15 · TypeScript · Tailwind v4<br />Stateless API · Zero-LLM Rule Engine</p>
+              </div>
+              <div class="s14-col">
+                <small>Contact &amp; Demo</small>
+                <p>GDG DevFest AFK · 2026<br />&lt;contact@example.com&gt;</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="slide-rail">
+          <svg class="rail-mark"><use href="#repopick-mark" /></svg>
+          <span class="rail-meta">REPOPICK | PITCH DECK · 14/14</span>
+        </aside>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Minimal Floating Navigation HUD -->
+  <nav id="hud" aria-label="Slide navigation">
+    <button type="button" id="btn-prev" title="이전 슬라이드 (←)">←</button>
+    <span id="hud-counter" style="padding:0 6px;">01 / 14</span>
+    <button type="button" id="btn-next" title="다음 슬라이드 (→)">→</button>
+    <span class="hud-sep"></span>
+    <button type="button" id="btn-grid" title="전체 슬라이드 보기 (G)">GRID</button>
+    <button type="button" id="btn-fs" title="전체 화면 (F)">FULL</button>
+    <button type="button" id="btn-print" title="PDF 인쇄 (Ctrl+P)">PDF</button>
+  </nav>
+
+  <div id="progress-bar" style="width: 7.14%;"></div>
+
+  <!-- Overview Grid Modal (Press G) -->
+  <div id="overview-modal" role="dialog" aria-modal="true" aria-label="전체 슬라이드 목록">
+    <div class="ov-header">
+      <h3>RepoPick Pitch Deck — 전체 14장 (클릭하여 이동 · ESC로 닫기)</h3>
+      <button type="button" class="ov-close" id="ov-close">ESC 닫기</button>
+    </div>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+
+  <script>
+    (() => {
+      const stage = document.getElementById("deck-stage");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      const counterEl = document.getElementById("hud-counter");
+      const progressEl = document.getElementById("progress-bar");
+      const overviewModal = document.getElementById("overview-modal");
+      const overviewGrid = document.getElementById("ov-grid");
+
+      let current = 0;
+
+      // Scale 1920x1080 stage cleanly into any viewport
+      function fitStage() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scale = Math.min(vw / 1920, vh / 1080);
+        stage.style.transform = `scale(${scale})`;
+      }
+
+      function pad2(n) {
+        return String(n).padStart(2, "0");
+      }
+
+      function goTo(index, updateHash = true) {
+        const next = Math.max(0, Math.min(total - 1, index));
+        current = next;
+
+        slides.forEach((slide, i) => {
+          slide.classList.remove("active", "prev");
+          if (i === current) {
+            slide.classList.add("active");
+          } else if (i < current) {
+            slide.classList.add("prev");
+          }
+        });
+
+        counterEl.textContent = `${pad2(current + 1)} / ${pad2(total)}`;
+        progressEl.style.width = `${((current + 1) / total) * 100}%`;
+
+        if (updateHash) {
+          try {
+            history.replaceState(null, "", `#slide-${current + 1}`);
+          } catch {
+            // Ignore restricted file:// history errors
+          }
+        }
+        renderOverviewActive();
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((slide, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ov-item";
+          btn.dataset.index = String(idx);
+          btn.innerHTML = `
+            <div class="ov-item-num">SLIDE ${pad2(idx + 1)}</div>
+            <div class="ov-item-title">${slide.dataset.title || `Slide ${idx + 1}`}</div>
+          `;
+          btn.addEventListener("click", () => {
+            goTo(idx);
+            toggleOverview(false);
+          });
+          overviewGrid.appendChild(btn);
+        });
+      }
+
+      function renderOverviewActive() {
+        const items = overviewGrid.querySelectorAll(".ov-item");
+        items.forEach((el, idx) => {
+          el.classList.toggle("current", idx === current);
+        });
+      }
+
+      function toggleOverview(force) {
+        const open = typeof force === "boolean" ? force : !overviewModal.classList.contains("open");
+        overviewModal.classList.toggle("open", open);
+      }
+
+      // Interactive Flashcard Flip on Slide 05
+      const flipBtn = document.getElementById("mock-flip-trigger");
+      const mockFront = document.getElementById("mock-front");
+      const mockBack = document.getElementById("mock-back");
+      const mockFaceLabel = document.getElementById("mock-face-label");
+      let isFlipped = false;
+
+      if (flipBtn) {
+        flipBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          isFlipped = !isFlipped;
+          mockFront.style.display = isFlipped ? "none" : "block";
+          mockBack.style.display = isFlipped ? "block" : "none";
+          mockFaceLabel.textContent = isFlipped ? "뒷면 · 근거 및 메타데이터" : "앞면 · 핵심 요약";
+        });
+      }
+
+      // HUD Buttons
+      document.getElementById("btn-prev").addEventListener("click", () => goTo(current - 1));
+      document.getElementById("btn-next").addEventListener("click", () => goTo(current + 1));
+      document.getElementById("btn-grid").addEventListener("click", () => toggleOverview());
+      document.getElementById("ov-close").addEventListener("click", () => toggleOverview(false));
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+      document.getElementById("btn-fs").addEventListener("click", () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      });
+
+      // Keyboard Controls
+      window.addEventListener("keydown", (e) => {
+        if (overviewModal.classList.contains("open")) {
+          if (e.key === "Escape" || e.key.toLowerCase() === "g") {
+            e.preventDefault();
+            toggleOverview(false);
+          }
+          return;
+        }
+        if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          goTo(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          goTo(total - 1);
+        } else if (e.key.toLowerCase() === "g") {
+          e.preventDefault();
+          toggleOverview(true);
+        } else if (e.key.toLowerCase() === "f") {
+          e.preventDefault();
+          document.getElementById("btn-fs").click();
+        }
+      });
+
+      // Touch Swipe Support
+      let touchStartX = 0;
+      window.addEventListener("touchstart", (e) => {
+        touchStartX = e.changedTouches[0].clientX;
+      }, { passive: true });
+      window.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 50) {
+          goTo(dx < 0 ? current + 1 : current - 1);
+        }
+      }, { passive: true });
+
+      // Init from URL hash
+      function initFromHash() {
+        const match = location.hash.match(/^#slide-(\d+)$/);
+        if (match) {
+          const n = parseInt(match[1], 10) - 1;
+          if (!Number.isNaN(n)) {
+            goTo(n, false);
+            return;
+          }
+        }
+        goTo(0, false);
+      }
+
+      window.addEventListener("resize", fitStage);
+      window.addEventListener("hashchange", initFromHash);
+
+      buildOverview();
+      fitStage();
+      initFromHash();
+    })();
+  </script>
+</body>
+</html>
