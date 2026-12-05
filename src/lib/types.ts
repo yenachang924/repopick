@@ -1,0 +1,23 @@
+export type Verdict = "yes" | "no";
+
+export interface RepoCard {
+  fullName: string;
+  description: string;
+  stars: number;
+  language: string | null;
+  topics: string[];
+  url: string;
+}
+
+export interface Decision {
+  fullName: string;
+  verdict: Verdict;
+  decidedAt: string;
+}
+
+export type KeywordWeights = Record<string, number>;
+
+export interface RankedRepoCard extends RepoCard {
+  score: number;
+  matchedKeywords: string[];
+}
