@@ -1480,25 +1480,25 @@
                     <span class="mock-chip matched">#python</span>
                     <span class="mock-chip matched">#finance</span>
                     <span class="mock-chip">#machine-learning</span>
-                    <span class="mock-chip">#backtest</span>
+                    <span class="mock-chip">#quantitative-finance</span>
                   </div>
                 </div>
 
-                <!-- Back Face (US-015, US-022, US-024, US-026) -->
+                <!-- Back Face (Exact real microsoft/qlib snapshot) -->
                 <div id="mock-back" style="display:none;">
                   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                     <div class="mock-repo-name" style="font-size:21px; margin:0;">microsoft/qlib</div>
-                    <span style="font-family:var(--font-mono); font-size:12px; color:#C7D2FE; background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.35); padding:3px 9px; border-radius:7px;">Score +4.0</span>
+                    <span style="font-family:var(--font-mono); font-size:12px; color:#C7D2FE; background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.35); padding:3px 9px; border-radius:7px;">Score 3.0</span>
                   </div>
                   <div class="mock-badges-row">
                     <span class="mock-badge-ok">업무 사용 무난 (MIT)</span>
                     <span class="mock-badge-date">기준일 2026-12-05</span>
                   </div>
                   <div class="mock-meta-grid">
-                    <div class="mock-meta-cell"><small>Stars</small><strong style="color:#FCD34D;">★ 18.2k</strong></div>
-                    <div class="mock-meta-cell"><small>기여자</small><strong>240+명</strong></div>
-                    <div class="mock-meta-cell"><small>최근 업데이트</small><strong>2026-12</strong></div>
-                    <div class="mock-meta-cell"><small>먼저 볼 곳</small><strong style="color:#A5B4FC;">Quick start · examples</strong></div>
+                    <div class="mock-meta-cell"><small>Stars</small><strong style="color:#FCD34D;">★ 50.9k</strong></div>
+                    <div class="mock-meta-cell"><small>기여자</small><strong>140명</strong></div>
+                    <div class="mock-meta-cell"><small>최근 업데이트</small><strong>2026-12-04</strong></div>
+                    <div class="mock-meta-cell"><small>먼저 볼 곳</small><strong style="color:#A5B4FC;">Quick Start · examples</strong></div>
                   </div>
                   <div class="mock-clone">git clone https://github.com/microsoft/qlib.git</div>
                 </div>
@@ -1543,7 +1543,7 @@
                 <span class="flow-num">STEP 3</span>
                 <div>
                   <h4>[레퍼런스 덱 보기] 결과 확보 ( /picks )</h4>
-                  <p>채택 레포 비교표, 실측 소요 시간, <strong>[Notion용 Markdown 복사]</strong>, <strong>[공유 링크 복사]</strong> 즉시 확인.</p>
+                  <p>채택 레포 비교표, 키워드 프로필, <strong>[Notion용 Markdown 복사]</strong>, <strong>[공유 링크 복사]</strong> 즉시 확인.</p>
                 </div>
               </div>
             </div>
@@ -1605,7 +1605,7 @@
           </div>
 
           <div class="s06-footer-line">
-            기획안 대비 100% 구현 완료 — 더미 데이터 0개 · 미구현 예고 기능 0개
+            핵심 3단계 심사 플로우 및 31개 스토리 구현 완료 — 실데이터 스냅샷 기반 · 더미 데이터 0개
           </div>
         </div>
         <aside class="slide-rail">
@@ -1711,7 +1711,7 @@
                 <td class="dim-col">선호 학습 · 투명성</td>
                 <td>Star 순위 고정, 내 기술 스택 선호도가 전혀 누적되지 않음</td>
                 <td>프롬프트 재입력 필요, 왜 추천했는지 블랙박스</td>
-                <td class="hl-col">채택(+1.0)/패스(-0.5) <strong>실시간 재랭킹</strong> + 매칭 키워드·점수 100% 공개</td>
+                <td class="hl-col">채택(+1.0)/패스(-0.5) <strong>키워드 가중치 누적</strong> + 매칭 키워드·점수 100% 공개</td>
               </tr>
               <tr>
                 <td class="dim-col">업무 도입 검수</td>
@@ -1767,21 +1767,21 @@
                 </ul>
               </div>
               <div class="ba-card after">
-                <small>AFTER · REPOPICK (내장 타이머 자동 측정)</small>
-                <div class="ba-big" style="font-size:44px;">2~3분대</div>
+                <small>AFTER · REPOPICK (8장 덱 기준 목표치)</small>
+                <div class="ba-big" style="font-size:42px;">2~3분대 <span style="font-size:20px; color:#666666; font-weight:500;">(목표치)</span></div>
                 <ul>
                   <li>• 핵심 지표(Stars·기여자·라이선스·먼저 볼 곳) 1장 집약</li>
                   <li>• AI 추천 목록 붙여넣기 시 404·관리중단 즉시 필터</li>
                   <li>• 채택 비교표 &amp; Notion Markdown 자동 생성</li>
-                  <li>• 최근 덱 10개 자동 보관으로 재탐색 0초</li>
+                  <li>• 최근 덱 10개 자동 보관으로 재탐색 비용 단축</li>
                 </ul>
               </div>
             </div>
 
             <div class="protocol-note" style="font-size:15px;">
-              <strong>측정 근거 및 한계 공개:</strong> 2026-12-05 서강대 정하상관 팀 외부 3명 대면 인터뷰(24팀 진행).
-              미응답 항목은 추정 없이 비워두었으며, 빈도는 #1(1명), 1회 전체 소요는 #2(레포)·#3(학습 자료 전반) 응답 기준입니다.
-              사용 후 시간은 앱 내장 타이머(<code>카드 N장 · M분 S초 만에 선별</code>)로 실측합니다.
+              <strong>측정 근거 및 한계 공개:</strong> BEFORE는 2026-12-05 서강대 정하상관 팀 외부 3명 대면 인터뷰(24팀 진행) 실측 응답이며,
+              미응답 항목은 추정 없이 비워두었습니다. AFTER(2~3분대)는 8장 카드 기준 설계 <strong>목표치</strong>이며,
+              동일 과제 기준 사용 후 비교 실측은 추후 사용자 테스트로 검증 예정입니다.
             </div>
           </div>
 
@@ -1891,7 +1891,7 @@
               <text x="548" y="338" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#191819">POST /api/profile</text>
               <text x="720" y="338" font-size="13.5" fill="#555555">키워드 시드 &amp; 검색</text>
               <text x="548" y="368" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#191819">POST /api/cards</text>
-              <text x="720" y="368" font-size="13.5" fill="#555555">실시간 개인화 재랭킹</text>
+              <text x="720" y="368" font-size="13.5" fill="#555555">가중치 기반 카드 정렬</text>
               <text x="548" y="398" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#191819">POST /api/picks</text>
               <text x="720" y="398" font-size="13.5" fill="#555555">비교표 · Top 10 프로필</text>
               <text x="548" y="428" font-family="JetBrains Mono, monospace" font-size="14" font-weight="600" fill="#191819">POST /api/verify</text>
@@ -1948,7 +1948,7 @@
               <div class="gtm-list">
                 <div class="gtm-row">
                   <small>FIRST COHORT &amp; ACCESSIBLE POOL</small>
-                  <p><strong>2026 AFK GDG Campus Korea 참가자·커뮤니티(약 100명+)</strong> 및 소속 대학 <strong>GDG on Campus / AI·퀀트 스터디(약 300명)</strong></p>
+                  <p><strong>2026 AFK GDG Campus Korea 참가자·커뮤니티(약 100명+)</strong> 및 <strong>서강대학교 · GDG on Campus Korea 개발·AI·퀀트 스터디(약 300명)</strong></p>
                 </div>
                 <div class="gtm-row">
                   <small>EXECUTION OWNER &amp; TIMING</small>
@@ -2078,7 +2078,7 @@
             <div class="demo-card">
               <div class="demo-step-num">STEP 03 · OUTPUT ( /picks )</div>
               <h4>[레퍼런스 덱 보기] &amp; 복사</h4>
-              <p>채택 비교표, 실측 소요 시간, [Notion용 Markdown 복사], [공유 링크 복사]를 즉시 확인합니다.</p>
+              <p>채택 비교표, 키워드 프로필, [Notion용 Markdown 복사], [공유 링크 복사]를 즉시 확인합니다.</p>
             </div>
           </div>
 
@@ -2113,7 +2113,7 @@
               </div>
               <div class="s14-col">
                 <small>Stack &amp; Live URL</small>
-                <p>Next.js 15 · Zero-LLM · Stateless API<br />&lt;vercel-deploy-url 입력&gt;</p>
+                <p>Next.js 15 · Zero-LLM · Stateless API<br />https://repopick.vercel.app</p>
               </div>
             </div>
           </div>
