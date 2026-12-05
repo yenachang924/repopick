@@ -4,8 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, Loader2, Sparkles } from "lucide-react";
 import fixtureRepos from "@/lib/fixtures/repos.json";
+import { getDomainDeck } from "@/lib/domain-decks";
 import { startDeckSession } from "@/lib/storage";
 import {
+  detectPresetId,
   extractKeywordsFromTask,
   TASK_PRESETS,
   type TaskPreset,
@@ -23,8 +25,12 @@ export default function OnboardingPage() {
 
   const handleInstantQuantDemo = () => {
     const quantPreset = TASK_PRESETS[0];
-    const localRepos = fixtureRepos as RepoCard[];
-    startDeckSession(quantPreset.task, quantPreset.keywords, localRepos);
+    const quantRepos = getDomainDeck("quant");
+    startDeckSession(
+      quantPreset.task,
+      quantPreset.keywords,
+      quantRepos.length > 0 ? quantRepos : (fixtureRepos as RepoCard[])
+    );
     router.push("/screen");
   };
 
@@ -39,6 +45,17 @@ export default function OnboardingPage() {
     if (isEmpty) return;
 
     const keywords = extractedKeywords;
+    const matchedPreset = detectPresetId(taskInput);
+    const presetExact = TASK_PRESETS.find((p) => p.task === taskInput.trim());
+    if (presetExact) {
+      const domainRepos = getDomainDeck(presetExact.id);
+      if (domainRepos.length > 0) {
+        startDeckSession(presetExact.task, presetExact.keywords, domainRepos);
+        router.push("/screen");
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       const res = await fetch("/api/profile", {
@@ -58,10 +75,14 @@ export default function OnboardingPage() {
         return;
       }
 
+      const fallbackRepos = matchedPreset
+        ? getDomainDeck(matchedPreset)
+        : (fixtureRepos as RepoCard[]);
+
       startDeckSession(
         taskInput.trim(),
         data.keywords ?? keywords,
-        data.repos ?? (fixtureRepos as RepoCard[])
+        data.repos && data.repos.length > 0 ? data.repos : fallbackRepos
       );
       router.push("/screen");
     } catch {

@@ -20,6 +20,7 @@ import {
   upsertReposInState,
 } from "@/lib/storage";
 import { matchedKeywordsOf, rankRepos, scoreRepo } from "@/lib/scoring";
+import { getLicenseBadge, isStaleOrArchived } from "@/lib/repo-badges";
 import type { RankedRepoCard, Verdict } from "@/lib/types";
 
 interface CardsApiResponse {
@@ -365,6 +366,30 @@ export default function ScreenPage() {
                 <span className="shrink-0 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-indigo-200">
                   Score {currentCard.score.toFixed(1)}
                 </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {isStaleOrArchived(currentCard) && (
+                  <span className="rounded-full border border-rose-500/50 bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-200">
+                    관리 중단
+                  </span>
+                )}
+                {(() => {
+                  const badge = getLicenseBadge(currentCard.license);
+                  const toneClass =
+                    badge.tone === "safe"
+                      ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                      : badge.tone === "warn"
+                      ? "border-amber-500/40 bg-amber-500/15 text-amber-200"
+                      : "border-slate-700 bg-slate-800 text-slate-300";
+                  return (
+                    <span
+                      className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${toneClass}`}
+                    >
+                      {badge.label}
+                    </span>
+                  );
+                })()}
               </div>
 
               <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs">
