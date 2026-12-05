@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { loadState, startDeckSession } from "@/lib/storage";
 import { getDomainDeck } from "@/lib/domain-decks";
+import { getFirstReadPlaces } from "@/lib/first-reads";
 import {
   decodeSharedDeck,
   encodeSharedDeck,
@@ -387,6 +388,29 @@ export default function PicksPage() {
                             메모: {repo.memo}
                           </p>
                         )}
+                        {(() => {
+                          const firstReads = getFirstReadPlaces(repo);
+                          if (firstReads.length === 0) return null;
+                          return (
+                            <div className="mt-2 border-t border-slate-800/80 pt-2">
+                              <div className="text-[11px] font-semibold text-sky-300">
+                                먼저 볼 곳
+                              </div>
+                              <ul className="mt-1 space-y-0.5 text-[11px]">
+                                {firstReads.map((place) => (
+                                  <li key={place.url}>
+                                    <a
+                                      href={place.url}
+                                      className="text-indigo-300 hover:text-indigo-200 hover:underline"
+                                    >
+                                      {place.label}
+                                    </a>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 align-top text-xs text-amber-300">
                         <span className="inline-flex items-center gap-1">
@@ -445,6 +469,27 @@ export default function PicksPage() {
                     메모: {repo.memo}
                   </p>
                 )}
+                {(() => {
+                  const firstReads = getFirstReadPlaces(repo);
+                  if (firstReads.length === 0) return null;
+                  return (
+                    <div className="mt-2.5 rounded-lg border border-slate-800 bg-slate-950/60 p-2.5 text-xs">
+                      <div className="font-semibold text-sky-300">먼저 볼 곳</div>
+                      <ul className="mt-1 space-y-1">
+                        {firstReads.map((place) => (
+                          <li key={place.url}>
+                            <a
+                              href={place.url}
+                              className="text-indigo-300 hover:text-indigo-200 hover:underline"
+                            >
+                              {place.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })()}
                 <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-400">
                   <span className="text-amber-300">★ {formatStars(repo.stars)}</span>
                   <span>업데이트 {formatDate(repo.pushedAt)}</span>

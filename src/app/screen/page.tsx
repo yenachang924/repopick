@@ -24,6 +24,7 @@ import { getDomainDeck } from "@/lib/domain-decks";
 import { TASK_PRESETS } from "@/lib/task-keywords";
 import { matchedKeywordsOf, rankRepos, scoreRepo } from "@/lib/scoring";
 import { getLicenseBadge, isStaleOrArchived } from "@/lib/repo-badges";
+import { getFirstReadPlaces } from "@/lib/first-reads";
 import type { RankedRepoCard, Verdict } from "@/lib/types";
 
 interface CardsApiResponse {
@@ -466,6 +467,28 @@ export default function ScreenPage() {
                   git clone {currentCard.url}.git
                 </code>
               </div>
+
+              {(() => {
+                const firstReads = getFirstReadPlaces(currentCard);
+                if (firstReads.length === 0) return null;
+                return (
+                  <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs">
+                    <div className="font-semibold text-sky-300">먼저 볼 곳</div>
+                    <ul className="mt-2 space-y-1.5">
+                      {firstReads.map((place) => (
+                        <li key={place.url}>
+                          <a
+                            href={place.url}
+                            className="text-indigo-300 underline-offset-2 hover:text-indigo-200 hover:underline"
+                          >
+                            {place.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })()}
             </div>
           )}
 

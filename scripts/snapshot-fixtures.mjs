@@ -46,6 +46,61 @@ function getHeaders() {
   return headers;
 }
 
+function extractMarkdownHeadings(markdown) {
+  const headings = [];
+  const lines = markdown.split(/\r?\n/);
+  let inCodeBlock = false;
+  for (const line of lines) {
+    if (line.trim().startsWith("```")) {
+      inCodeBlock = !inCodeBlock;
+      continue;
+    }
+    if (inCodeBlock) continue;
+    const match = line.match(/^#{1,3}\s+(.+)$/);
+    if (match) {
+      const cleaned = match[1]
+        .replace(/<[^>]+>/g, "")
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/[`*_~]/g, "")
+        .trim();
+      if (cleaned) headings.push(cleaned);
+    }
+  }
+  return headings.slice(0, 40);
+}
+
+async function fetchReadmeHeadings(fullName) {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
+      headers: getHeaders(),
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (typeof data.content !== "string") return [];
+    const decoded = Buffer.from(data.content, "base64").toString("utf-8");
+    return extractMarkdownHeadings(decoded);
+  } catch {
+    return [];
+  }
+}
+
+async function fetchRootDirs(fullName) {
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${fullName}/contents`,
+      { headers: getHeaders() }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!Array.isArray(data)) return [];
+    return data
+      .filter((entry) => entry && entry.type === "dir" && typeof entry.name === "string")
+      .map((entry) => entry.name);
+  } catch {
+    return [];
+  }
+}
+
 async function fetchRepo(fullName) {
   const res = await fetch(`https://api.github.com/repos/${fullName}`, {
     headers: getHeaders(),
@@ -59,6 +114,11 @@ async function fetchRepo(fullName) {
   const license =
     spdx && spdx !== "NOASSERTION" ? spdx : data.license?.name ?? null;
 
+  const [readmeHeadings, rootDirs] = await Promise.all([
+    fetchReadmeHeadings(data.full_name),
+    fetchRootDirs(data.full_name),
+  ]);
+
   return {
     fullName: data.full_name,
     description: data.description ?? "",
@@ -69,6 +129,8 @@ async function fetchRepo(fullName) {
     pushedAt: data.pushed_at ?? null,
     license,
     archived: Boolean(data.archived),
+    readmeHeadings,
+    rootDirs,
   };
 }
 
@@ -80,7 +142,9 @@ async function main() {
       const card = await fetchRepo(fullName);
       if (card) {
         result[domain].push(card);
-        console.log(`✓ [${domain}] ${card.fullName} (★${card.stars}, license=${card.license ?? "none"}, archived=${card.archived})`);
+        console.log(
+          `✓ [${domain}] ${card.fullName} (headings=${card.readmeHeadings.length}, dirs=${card.rootDirs.length})`
+        );
       }
     }
   }
