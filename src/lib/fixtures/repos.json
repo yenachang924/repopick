@@ -1,0 +1,162 @@
+[
+  {
+    "fullName": "langchain-ai/langgraph",
+    "description": "Build resilient language agents as graphs.",
+    "stars": 14200,
+    "language": "Python",
+    "topics": ["ai", "agent", "llm", "graph", "workflow"],
+    "url": "https://github.com/langchain-ai/langgraph"
+  },
+  {
+    "fullName": "modelcontextprotocol/servers",
+    "description": "Model Context Protocol Servers for connecting LLMs to external tools.",
+    "stars": 38500,
+    "language": "TypeScript",
+    "topics": ["mcp", "ai", "agent", "llm", "tools"],
+    "url": "https://github.com/modelcontextprotocol/servers"
+  },
+  {
+    "fullName": "vercel/ai",
+    "description": "Build AI-powered applications with React, Svelte, Vue, and Solid.",
+    "stars": 15800,
+    "language": "TypeScript",
+    "topics": ["ai", "llm", "nextjs", "react", "streaming"],
+    "url": "https://github.com/vercel/ai"
+  },
+  {
+    "fullName": "ollama/ollama",
+    "description": "Get up and running with Llama, DeepSeek, Gemma, and other large language models locally.",
+    "stars": 136000,
+    "language": "Go",
+    "topics": ["llm", "local-llm", "ai", "cli", "self-hosted"],
+    "url": "https://github.com/ollama/ollama"
+  },
+  {
+    "fullName": "browser-use/browser-use",
+    "description": "Make websites accessible for AI agents with automated browser control.",
+    "stars": 52000,
+    "language": "Python",
+    "topics": ["ai", "agent", "automation", "browser", "llm"],
+    "url": "https://github.com/browser-use/browser-use"
+  },
+  {
+    "fullName": "langgenius/dify",
+    "description": "Production-ready platform for agentic workflow development and RAG.",
+    "stars": 92000,
+    "language": "TypeScript",
+    "topics": ["ai", "rag", "workflow", "agent", "self-hosted"],
+    "url": "https://github.com/langgenius/dify"
+  },
+  {
+    "fullName": "qdrant/qdrant",
+    "description": "High-performance, massive-scale Vector Database and Vector Search Engine.",
+    "stars": 23400,
+    "language": "Rust",
+    "topics": ["vector-db", "rag", "search", "database", "ai"],
+    "url": "https://github.com/qdrant/qdrant"
+  },
+  {
+    "fullName": "shadcn-ui/ui",
+    "description": "Accessible and customizable React components built with Radix and Tailwind.",
+    "stars": 84500,
+    "language": "TypeScript",
+    "topics": ["react", "ui", "tailwind", "nextjs", "design-system"],
+    "url": "https://github.com/shadcn-ui/ui"
+  },
+  {
+    "fullName": "vercel/next.js",
+    "description": "The React Framework for the Web.",
+    "stars": 131000,
+    "language": "TypeScript",
+    "topics": ["nextjs", "react", "fullstack", "web", "ssr"],
+    "url": "https://github.com/vercel/next.js"
+  },
+  {
+    "fullName": "TanStack/query",
+    "description": "Powerful asynchronous state management and server-state utilities for TS/JS.",
+    "stars": 44800,
+    "language": "TypeScript",
+    "topics": ["react", "state-management", "frontend", "web"],
+    "url": "https://github.com/TanStack/query"
+  },
+  {
+    "fullName": "tiangolo/fastapi",
+    "description": "FastAPI framework, high performance, easy to learn, ready for production.",
+    "stars": 83000,
+    "language": "Python",
+    "topics": ["backend", "api", "async", "openapi", "web"],
+    "url": "https://github.com/tiangolo/fastapi"
+  },
+  {
+    "fullName": "honojs/hono",
+    "description": "Web framework built on Web Standards for Edge, Bun, Deno, and Node.js.",
+    "stars": 23100,
+    "language": "TypeScript",
+    "topics": ["backend", "api", "edge", "lightweight", "web"],
+    "url": "https://github.com/honojs/hono"
+  },
+  {
+    "fullName": "drizzle-team/drizzle-orm",
+    "description": "Headless TypeScript ORM with SQL-like syntax and full type safety.",
+    "stars": 27200,
+    "language": "TypeScript",
+    "topics": ["database", "orm", "sqlite", "postgres", "backend"],
+    "url": "https://github.com/drizzle-team/drizzle-orm"
+  },
+  {
+    "fullName": "supabase/supabase",
+    "description": "The open source Postgres development platform.",
+    "stars": 80500,
+    "language": "TypeScript",
+    "topics": ["database", "postgres", "backend", "self-hosted", "fullstack"],
+    "url": "https://github.com/supabase/supabase"
+  },
+  {
+    "fullName": "astral-sh/uv",
+    "description": "An extremely fast Python package and project manager, written in Rust.",
+    "stars": 49500,
+    "language": "Rust",
+    "topics": ["python", "cli", "devtools", "performance", "packaging"],
+    "url": "https://github.com/astral-sh/uv"
+  },
+  {
+    "fullName": "BurntSushi/ripgrep",
+    "description": "ripgrep recursively searches directories for a regex pattern while respecting gitignore.",
+    "stars": 52100,
+    "language": "Rust",
+    "topics": ["cli", "search", "devtools", "performance", "git"],
+    "url": "https://github.com/BurntSushi/ripgrep"
+  },
+  {
+    "fullName": "jesseduffield/lazygit",
+    "description": "Simple terminal UI for git commands.",
+    "stars": 58400,
+    "language": "Go",
+    "topics": ["git", "cli", "tui", "devtools", "productivity"],
+    "url": "https://github.com/jesseduffield/lazygit"
+  },
+  {
+    "fullName": "n8n-io/n8n",
+    "description": "Fair-code workflow automation platform with native AI capabilities.",
+    "stars": 74500,
+    "language": "TypeScript",
+    "topics": ["automation", "workflow", "self-hosted", "ai", "low-code"],
+    "url": "https://github.com/n8n-io/n8n"
+  },
+  {
+    "fullName": "coollabsio/coolify",
+    "description": "An open-source & self-hostable Heroku / Netlify / Vercel alternative.",
+    "stars": 39800,
+    "language": "PHP",
+    "topics": ["self-hosted", "devops", "docker", "deployment", "automation"],
+    "url": "https://github.com/coollabsio/coolify"
+  },
+  {
+    "fullName": "pola-rs/polars",
+    "description": "Dataframes powered by a multithreaded, vectorized query engine, written in Rust.",
+    "stars": 32900,
+    "language": "Rust",
+    "topics": ["data", "dataframe", "python", "performance", "analytics"],
+    "url": "https://github.com/pola-rs/polars"
+  }
+]
