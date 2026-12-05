@@ -3,7 +3,7 @@
     {
       "fullName": "microsoft/qlib",
       "description": "Qlib is an AI-oriented Quant investment platform that aims to use AI tech to empower Quant Research, from exploring ideas to implementing productions. Qlib supports diverse ML modeling paradigms, including supervised learning, market dynamics modeling, and RL, and is now equipped with https://github.com/microsoft/RD-Agent to automate R&D process.",
-      "stars": 50859,
+      "stars": 50858,
       "language": "Python",
       "topics": [
         "algorithmic-trading",
@@ -29,6 +29,7 @@
       "pushedAt": "2026-12-04T13:33:20Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Unreleased breaking change: artifact loading",
         ":newspaper: What's NEW! &nbsp;   :sparklingheart:",
@@ -107,6 +108,7 @@
       "pushedAt": "2026-08-05T12:39:16Z",
       "license": "AGPL-3.0",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [],
       "rootDirs": [
         ".github",
@@ -139,6 +141,7 @@
       "pushedAt": "2026-11-28T12:57:51Z",
       "license": "Other",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Features",
         "Installation",
@@ -184,6 +187,7 @@
       "pushedAt": "2024-02-13T08:02:51Z",
       "license": "Apache-2.0",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [],
       "rootDirs": [
         ".github",
@@ -220,6 +224,7 @@
       "pushedAt": "2026-11-27T07:14:50Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "FinRL: Financial Reinforcement Learning → FinRL-X",
         "FinRL Ecosystem Roadmap",
@@ -274,6 +279,7 @@
       "pushedAt": "2026-12-03T19:25:40Z",
       "license": "Apache-2.0",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Download market data from Yahoo! Finance's API",
         "Main components",
@@ -300,6 +306,7 @@
       "pushedAt": "2026-12-01T08:58:05Z",
       "license": null,
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "PyKrx",
         "☕ 후원하기",
@@ -349,6 +356,7 @@
       "pushedAt": "2026-05-13T19:12:11Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "FinanceDataReader",
         "Overview",
@@ -397,6 +405,7 @@
       "pushedAt": "2026-12-05T01:07:58Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Sponsors",
         "Keystone Sponsor",
@@ -459,6 +468,7 @@
       "pushedAt": "2026-12-04T07:43:59Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Description",
         "Quick start",
@@ -490,7 +500,7 @@
     {
       "fullName": "expressjs/express",
       "description": "Fast, unopinionated, minimalist web framework for node.",
-      "stars": 69831,
+      "stars": 69833,
       "language": "JavaScript",
       "topics": [
         "express",
@@ -502,6 +512,7 @@
       "pushedAt": "2026-12-01T10:19:48Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Table of contents",
         "Installation",
@@ -556,6 +567,7 @@
       "pushedAt": "2026-12-04T17:41:25Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Full Stack FastAPI Template",
         "Technology Stack and Features",
@@ -616,6 +628,7 @@
       "pushedAt": "2026-06-15T11:41:04Z",
       "license": "CC-BY-SA-4.0",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Node.js Best Practices",
         "🎊 2026 edition is here!",
@@ -668,7 +681,7 @@
     {
       "fullName": "donnemartin/system-design-primer",
       "description": "Learn how to design large-scale systems. Prep for the system design interview.  Includes Anki flashcards.",
-      "stars": 379357,
+      "stars": 379358,
       "language": "Python",
       "topics": [
         "design",
@@ -689,6 +702,7 @@
       "pushedAt": "2026-09-15T01:10:09Z",
       "license": "Other",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "The System Design Primer",
         "Motivation",
@@ -758,6 +772,7 @@
       "pushedAt": "2026-12-04T01:32:56Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Quick Start",
         "Features",
@@ -791,6 +806,7 @@
       "pushedAt": "2026-06-25T15:23:15Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "jsonwebtoken",
         "Install",
@@ -837,6 +853,7 @@
       "pushedAt": "2026-11-23T23:23:19Z",
       "license": "ISC",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "D3: Data-Driven Documents",
         "Resources"
@@ -868,6 +885,7 @@
       "pushedAt": "2026-12-02T02:01:44Z",
       "license": "BSD-3-Clause",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Vega-Lite",
         "Team",
@@ -907,6 +925,7 @@
       "pushedAt": "2026-12-04T20:14:29Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Table of contents",
         "Load as a node module",
@@ -960,6 +979,7 @@
       "pushedAt": "2026-12-04T17:29:34Z",
       "license": "Apache-2.0",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Apache ECharts",
         "Get Apache ECharts",
@@ -1006,6 +1026,7 @@
       "pushedAt": "2026-12-03T09:15:22Z",
       "license": "ISC",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Observable Plot",
         "Documentation 📚",
@@ -1043,6 +1064,7 @@
       "pushedAt": "2026-12-04T21:22:28Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Recharts",
         "Introduction",
@@ -1085,6 +1107,7 @@
       "pushedAt": "2026-11-29T16:47:58Z",
       "license": "MIT",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Documentation",
         "Contributing",
@@ -1105,7 +1128,7 @@
     {
       "fullName": "tradingview/lightweight-charts",
       "description": "Performant financial charts built with HTML5 canvas",
-      "stars": 18098,
+      "stars": 18099,
       "language": "TypeScript",
       "topics": [
         "canvas",
@@ -1122,6 +1145,7 @@
       "pushedAt": "2026-12-04T18:20:04Z",
       "license": "Apache-2.0",
       "archived": false,
+      "snapshotDate": "2026-12-05",
       "readmeHeadings": [
         "Installing",
         "es6 via npm",

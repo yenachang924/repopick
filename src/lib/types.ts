@@ -11,6 +11,8 @@ export interface RepoCard {
   license?: string | null;
   archived?: boolean;
   missing?: boolean;
+  snapshotDate?: string | null;
+  contributorsCount?: number | null;
   readmeHeadings?: string[];
   rootDirs?: string[];
 }

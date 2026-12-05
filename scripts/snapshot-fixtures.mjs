@@ -101,7 +101,7 @@ async function fetchRootDirs(fullName) {
   }
 }
 
-async function fetchRepo(fullName) {
+async function fetchRepo(fullName, snapshotDate) {
   const res = await fetch(`https://api.github.com/repos/${fullName}`, {
     headers: getHeaders(),
   });
@@ -129,37 +129,72 @@ async function fetchRepo(fullName) {
     pushedAt: data.pushed_at ?? null,
     license,
     archived: Boolean(data.archived),
+    snapshotDate,
     readmeHeadings,
     rootDirs,
   };
 }
 
 async function main() {
+  const snapshotDate = new Date().toISOString().slice(0, 10);
   const result = { quant: [], backend: [], viz: [] };
 
   for (const [domain, names] of Object.entries(DOMAIN_REPOS)) {
     for (const fullName of names) {
-      const card = await fetchRepo(fullName);
+      const card = await fetchRepo(fullName, snapshotDate);
       if (card) {
         result[domain].push(card);
         console.log(
-          `✓ [${domain}] ${card.fullName} (headings=${card.readmeHeadings.length}, dirs=${card.rootDirs.length})`
+          `✓ [${domain}] ${card.fullName} (★${card.stars}, headings=${card.readmeHeadings.length}, dirs=${card.rootDirs.length})`
         );
       }
     }
   }
 
-  const outPath = path.join(
+  const domainOutPath = path.join(
     process.cwd(),
     "src",
     "lib",
     "fixtures",
     "domain-decks.json"
   );
-  fs.writeFileSync(outPath, JSON.stringify(result, null, 2) + "\n", "utf-8");
-  console.log(
-    `\nSaved snapshot to ${outPath} (quant=${result.quant.length}, backend=${result.backend.length}, viz=${result.viz.length})`
+  fs.writeFileSync(
+    domainOutPath,
+    JSON.stringify(result, null, 2) + "\n",
+    "utf-8"
   );
+  console.log(
+    `\nSaved domain snapshot to ${domainOutPath} (quant=${result.quant.length}, backend=${result.backend.length}, viz=${result.viz.length})`
+  );
+
+  // Also refresh src/lib/fixtures/repos.json with authentic GitHub API metadata
+  const reposOutPath = path.join(
+    process.cwd(),
+    "src",
+    "lib",
+    "fixtures",
+    "repos.json"
+  );
+  if (fs.existsSync(reposOutPath)) {
+    const existing = JSON.parse(fs.readFileSync(reposOutPath, "utf-8"));
+    const refreshed = [];
+    for (const item of existing) {
+      if (!item || typeof item.fullName !== "string") continue;
+      const card = await fetchRepo(item.fullName, snapshotDate);
+      if (card) {
+        refreshed.push(card);
+        console.log(`✓ [repos.json] ${card.fullName} (★${card.stars})`);
+      }
+    }
+    fs.writeFileSync(
+      reposOutPath,
+      JSON.stringify(refreshed, null, 2) + "\n",
+      "utf-8"
+    );
+    console.log(
+      `\nRefreshed repos.json with ${refreshed.length} real GitHub snapshots (snapshotDate=${snapshotDate})`
+    );
+  }
 }
 
 main().catch((err) => {
