@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -64,6 +64,37 @@ export default function ScreenPage() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const tapStartRef = useRef<{ x: number; y: number; pointerId: number } | null>(
+    null
+  );
+
+  const isInteractiveTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof Element)) return false;
+    return target.closest("a, button, input, textarea") !== null;
+  };
+
+  const handleCardPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (submitting || isInteractiveTarget(e.target)) {
+      tapStartRef.current = null;
+      return;
+    }
+    tapStartRef.current = {
+      x: e.clientX,
+      y: e.clientY,
+      pointerId: e.pointerId,
+    };
+  };
+
+  const handleCardPointerUp = (e: React.PointerEvent<HTMLElement>) => {
+    const start = tapStartRef.current;
+    tapStartRef.current = null;
+    if (!start || start.pointerId !== e.pointerId || submitting) return;
+    if (isInteractiveTarget(e.target)) return;
+    const dist = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+    if (dist < 10) {
+      setFlipped((prev) => !prev);
+    }
+  };
 
   const syncCountsFromState = useCallback(() => {
     const st = loadState();
@@ -351,23 +382,31 @@ export default function ScreenPage() {
           </div>
         </div>
       ) : (
-        <div className="flashcard-panel flashcard-panel-enter rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900 to-[#0d1320] p-6 shadow-2xl">
-          <div className="mb-4 flex items-center justify-between gap-2">
+        <div className="space-y-4">
+          {/* Card Face Controls (outside draggable/tappable card element) */}
+          <div className="flex items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/35 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200">
               <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
               {flipped ? "뒷면 · 근거 및 메타데이터" : "앞면 · 핵심 요약"}
             </div>
             <button
               type="button"
+              disabled={submitting}
               onClick={() => setFlipped((prev) => !prev)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-indigo-400 hover:text-white disabled:opacity-50"
             >
               <RotateCw className="h-3.5 w-3.5" />
               뒤집기
             </button>
           </div>
 
-          {!flipped ? (
+          {/* Tappable Flashcard Surface */}
+          <article
+            onPointerDown={handleCardPointerDown}
+            onPointerUp={handleCardPointerUp}
+            className="flashcard-panel flashcard-panel-enter cursor-pointer select-none rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900 to-[#0d1320] p-6 shadow-2xl"
+          >
+            {!flipped ? (
             <div>
               {currentCard.missing && (
                 <div className="mb-3 inline-flex items-center rounded-full border border-rose-500/60 bg-rose-500/20 px-3 py-1 text-xs font-bold text-rose-200">
@@ -522,8 +561,13 @@ export default function ScreenPage() {
             </div>
           )}
 
-          {/* Optional Adopt Memo Input */}
-          <div className="mt-6">
+            <p className="mt-5 text-center text-[11px] text-slate-500">
+              탭해서 뒤집기 · 좌우로 넘겨서 선택
+            </p>
+          </article>
+
+          {/* Optional Adopt Memo Input & Action Buttons (outside card) */}
+          <div>
             <input
               type="text"
               value={adoptMemo}

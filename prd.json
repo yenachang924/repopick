@@ -526,6 +526,66 @@
       "dependsOn": [
         "US-027"
       ]
+    },
+    {
+      "id": "US-029",
+      "title": "카드 탭으로 뒤집기",
+      "description": "카드를 짧게 탭하면 앞/뒷면이 뒤집히고 기존 뒤집기 버튼과 인터랙티브 요소는 유지한다.",
+      "acceptanceCriteria": [
+        "카드를 짧게 탭(pointerdown~pointerup 이동 10px 미만)하면 앞/뒷면이 뒤집힌다. 기존 뒤집기 애니메이션 재사용",
+        "탭 대상이 a, button, input, textarea(또는 그 안쪽)이면 뒤집지 않는다",
+        "기존 \"뒤집기\" 버튼은 드래그 카드 바깥에 진짜 <button>으로 유지한다",
+        "카드 하단에 작은 안내 문구 \"탭해서 뒤집기 · 좌우로 넘겨서 선택\"",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 29,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-028"
+      ]
+    },
+    {
+      "id": "US-030",
+      "title": "모바일에서 카드 화면 고정",
+      "description": "640px 미만에서만 /screen을 한 화면에 고정해 375x667에서 스크롤 없이 모든 버튼이 보이게 한다.",
+      "acceptanceCriteria": [
+        "화면 폭 640px 미만에서만 /screen 컨테이너를 h-[100dvh] + overflow-hidden으로 하고, 상단 진행 정보 / 카드 / 하단 채택·보류·패스 버튼이 375x667 한 화면에 모두 보이게 한다. 640px 이상은 기존 레이아웃 그대로",
+        "카드 뒷면이 길면 카드 내부에서만 세로 스크롤(overflow-y-auto, touch-action: pan-y)",
+        "body 전체 스크롤 잠금 금지. /, /picks는 기존처럼 스크롤된다",
+        "375x667에서 채택·보류·패스·레퍼런스 덱 보기 버튼이 잘리지 않는다",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 30,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-029"
+      ]
+    },
+    {
+      "id": "US-031",
+      "title": "좌우 스와이프로 채택/패스",
+      "description": "Pointer Events + CSS transform으로 카드를 좌우 스와이프해 채택/패스한다.",
+      "acceptanceCriteria": [
+        "Pointer Events + CSS transform으로 카드를 좌우로 드래그. 이동 거리에 비례해 최대 ±15deg 회전",
+        "오른쪽으로 끌면 카드 위에 \"채택\", 왼쪽으로 끌면 \"패스\" 라벨이 거리에 따라 진해진다",
+        "손을 뗐을 때 이동이 카드 너비의 30% 이상이면 200~300ms 동안 화면 밖으로 날아간 뒤 결정 처리. 오른쪽 = 채택 버튼과 같은 함수, 왼쪽 = 패스 버튼과 같은 함수. 30% 미만이면 제자리로 복귀",
+        "결정 처리 중에는 추가 스와이프와 버튼 클릭을 막아 중복 결정이 없게 한다",
+        "드래그 중인 카드에만 touch-action: none, /screen에 overscroll-behavior: none",
+        "다음 카드가 뒤에 scale 0.95로 깔려 있다가 올라오는 효과",
+        "prefers-reduced-motion이면 애니메이션 없이 즉시 처리",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 31,
+      "passes": false,
+      "notes": "",
+      "dependsOn": [
+        "US-030"
+      ]
     }
   ]
 }
