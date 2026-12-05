@@ -2,8 +2,11 @@ import type { KeywordWeights, RepoCard, Verdict } from "./types";
 
 export const YES_DELTA = 1.0;
 export const NO_DELTA = -0.5;
+export const HOLD_DELTA = 0;
 
-export function keywordsOf(repo: Pick<RepoCard, "topics" | "language">): string[] {
+export function keywordsOf(
+  repo: Pick<RepoCard, "topics" | "language">
+): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
 
@@ -31,8 +34,11 @@ export function applyDecision(
   verdict: Verdict,
   weights: KeywordWeights
 ): KeywordWeights {
-  const delta = verdict === "yes" ? YES_DELTA : NO_DELTA;
+  const delta =
+    verdict === "yes" ? YES_DELTA : verdict === "no" ? NO_DELTA : HOLD_DELTA;
   const next: KeywordWeights = { ...weights };
+
+  if (delta === 0) return next;
 
   for (const kw of keywordsOf(repo)) {
     const current = next[kw] ?? 0;

@@ -10,3 +10,18 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto,
     "Noto Sans KR", sans-serif;
 }
+
+.flashcard-panel {
+  transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.flashcard-panel-enter {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-panel {
+    transition: none;
+  }
+}

@@ -1,4 +1,4 @@
-export type Verdict = "yes" | "no";
+export type Verdict = "yes" | "hold" | "no";
 
 export interface RepoCard {
   fullName: string;
@@ -10,12 +10,16 @@ export interface RepoCard {
   pushedAt?: string | null;
   license?: string | null;
   archived?: boolean;
+  missing?: boolean;
+  readmeHeadings?: string[];
+  rootDirs?: string[];
 }
 
 export interface Decision {
   fullName: string;
   verdict: Verdict;
   decidedAt: string;
+  memo?: string;
 }
 
 export type KeywordWeights = Record<string, number>;

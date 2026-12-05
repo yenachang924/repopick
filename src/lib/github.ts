@@ -8,6 +8,9 @@ interface GitHubApiRepoItem {
   language: string | null;
   topics?: string[];
   html_url: string;
+  pushed_at?: string | null;
+  license?: { spdx_id?: string | null; name?: string | null } | null;
+  archived?: boolean;
 }
 
 interface GitHubSearchResponse {
@@ -15,7 +18,7 @@ interface GitHubSearchResponse {
 }
 
 export function mapGitHubItemToRepoCard(item: GitHubApiRepoItem): RepoCard {
-  return {
+  const card: RepoCard = {
     fullName: item.full_name,
     description: item.description ?? "",
     stars: item.stargazers_count ?? 0,
@@ -23,6 +26,16 @@ export function mapGitHubItemToRepoCard(item: GitHubApiRepoItem): RepoCard {
     topics: Array.isArray(item.topics) ? item.topics : [],
     url: item.html_url,
   };
+  if (item.pushed_at !== undefined) {
+    card.pushedAt = item.pushed_at;
+  }
+  if (item.license !== undefined) {
+    card.license = item.license?.spdx_id ?? item.license?.name ?? null;
+  }
+  if (item.archived !== undefined) {
+    card.archived = item.archived;
+  }
+  return card;
 }
 
 export function getFixtureRepos(): RepoCard[] {

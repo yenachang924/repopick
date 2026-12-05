@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
 
   if (!body || typeof body !== "object") {
     return NextResponse.json(
-      { error: "repo (or fullName) and verdict ('yes' | 'no') are required" },
+      { error: "repo (or fullName) and verdict ('yes' | 'hold' | 'no') are required" },
       { status: 400 }
     );
   }
@@ -24,9 +24,9 @@ export async function POST(req: NextRequest) {
     weights?: unknown;
   };
 
-  if (verdict !== "yes" && verdict !== "no") {
+  if (verdict !== "yes" && verdict !== "hold" && verdict !== "no") {
     return NextResponse.json(
-      { error: "verdict must be 'yes' or 'no'" },
+      { error: "verdict must be 'yes', 'hold', or 'no'" },
       { status: 400 }
     );
   }
