@@ -26,9 +26,11 @@ function getDefaultStorage(): StorageLike | null {
 
 export function createEmptyState(): AppStorageState {
   return {
+    task: "",
     repos: [],
     decisions: [],
     weights: {},
+    startedAt: null,
   };
 }
 
@@ -41,12 +43,14 @@ export function loadState(storage?: StorageLike | null): AppStorageState {
     if (!raw) return createEmptyState();
     const parsed = JSON.parse(raw) as Partial<AppStorageState>;
     return {
+      task: typeof parsed.task === "string" ? parsed.task : "",
       repos: Array.isArray(parsed.repos) ? parsed.repos : [],
       decisions: Array.isArray(parsed.decisions) ? parsed.decisions : [],
       weights:
         parsed.weights && typeof parsed.weights === "object"
           ? parsed.weights
           : {},
+      startedAt: typeof parsed.startedAt === "number" ? parsed.startedAt : null,
     };
   } catch {
     return createEmptyState();
@@ -62,7 +66,7 @@ export function saveState(
     try {
       store.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Ignore quota errors in constrained environments
+      // Ignore quota errors
     }
   }
   return state;
@@ -103,6 +107,23 @@ export function seedKeywordsInState(
     weights[kw] = Number(((weights[kw] ?? 0) + 1.0).toFixed(4));
   }
   return { ...state, weights };
+}
+
+export function startDeckSession(
+  task: string,
+  keywords: string[],
+  repos: RepoCard[],
+  storage?: StorageLike | null
+): AppStorageState {
+  const base = createEmptyState();
+  const withKeywords = seedKeywordsInState(base, keywords);
+  const next: AppStorageState = {
+    ...withKeywords,
+    task: task.trim(),
+    repos,
+    startedAt: Date.now(),
+  };
+  return saveState(next, storage);
 }
 
 export function recordDecisionInState(

@@ -7,6 +7,9 @@ export interface RepoCard {
   language: string | null;
   topics: string[];
   url: string;
+  pushedAt?: string | null;
+  license?: string | null;
+  archived?: boolean;
 }
 
 export interface Decision {
@@ -23,7 +26,9 @@ export interface RankedRepoCard extends RepoCard {
 }
 
 export interface AppStorageState {
+  task: string;
   repos: RepoCard[];
   decisions: Decision[];
   weights: KeywordWeights;
+  startedAt: number | null;
 }
