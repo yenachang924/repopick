@@ -271,9 +271,9 @@ export default function ScreenPage() {
       : 0;
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-8">
+    <main className="mx-auto max-w-2xl overscroll-none px-4 max-sm:-mt-[57px] max-sm:flex max-sm:h-[100dvh] max-sm:flex-col max-sm:overflow-hidden max-sm:pt-[65px] max-sm:pb-3 sm:py-8">
       {/* Progress Bar & Always-visible Reference Deck Button */}
-      <div className="mb-6 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+      <div className="mb-3 shrink-0 rounded-2xl border border-slate-800 bg-slate-900/60 p-3 sm:mb-6 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="font-semibold text-indigo-300">
@@ -382,9 +382,9 @@ export default function ScreenPage() {
           </div>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-2.5 max-sm:min-h-0 max-sm:flex-1 sm:gap-4">
           {/* Card Face Controls (outside draggable/tappable card element) */}
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex shrink-0 items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/35 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200">
               <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
               {flipped ? "뒷면 · 근거 및 메타데이터" : "앞면 · 핵심 요약"}
@@ -404,8 +404,15 @@ export default function ScreenPage() {
           <article
             onPointerDown={handleCardPointerDown}
             onPointerUp={handleCardPointerUp}
-            className="flashcard-panel flashcard-panel-enter cursor-pointer select-none rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900 to-[#0d1320] p-6 shadow-2xl"
+            className="flashcard-panel flashcard-panel-enter flex cursor-pointer select-none flex-col rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900 to-[#0d1320] p-4 shadow-2xl max-sm:min-h-0 max-sm:flex-1 sm:p-6"
           >
+            <div
+              className={
+                flipped
+                  ? "min-h-0 flex-1 overflow-y-auto touch-pan-y pr-0.5"
+                  : "min-h-0 flex-1 overflow-y-auto"
+              }
+            >
             {!flipped ? (
             <div>
               {currentCard.missing && (
@@ -560,62 +567,63 @@ export default function ScreenPage() {
               })()}
             </div>
           )}
+            </div>
 
-            <p className="mt-5 text-center text-[11px] text-slate-500">
+            <p className="mt-3 shrink-0 text-center text-[11px] text-slate-500 sm:mt-5">
               탭해서 뒤집기 · 좌우로 넘겨서 선택
             </p>
           </article>
 
           {/* Optional Adopt Memo Input & Action Buttons (outside card) */}
-          <div>
+          <div className="shrink-0 space-y-2 sm:space-y-3">
             <input
               type="text"
               value={adoptMemo}
               onChange={(e) => setAdoptMemo(e.target.value)}
               placeholder="채택 이유 한 줄 (선택)"
-              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none sm:py-2.5"
             />
-          </div>
 
-          {/* Round 1: 채택/보류/패스, Round 2: 채택/패스만 */}
-          <div
-            className={`mt-3 grid gap-2.5 ${
-              round === 2 ? "grid-cols-2" : "grid-cols-3"
-            }`}
-          >
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void handleDecision("no")}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 py-3.5 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-100 disabled:opacity-50"
+            {/* Round 1: 채택/보류/패스, Round 2: 채택/패스만 */}
+            <div
+              className={`grid gap-2.5 ${
+                round === 2 ? "grid-cols-2" : "grid-cols-3"
+              }`}
             >
-              <X className="h-4 w-4" />
-              패스
-            </button>
-            {round === 1 && (
               <button
                 type="button"
                 disabled={submitting}
-                onClick={() => void handleDecision("hold")}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 py-3.5 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 hover:text-amber-100 disabled:opacity-50"
+                onClick={() => void handleDecision("no")}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/40 bg-rose-500/10 py-3 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20 hover:text-rose-100 disabled:opacity-50 sm:py-3.5"
               >
-                <Clock className="h-4 w-4" />
-                보류
+                <X className="h-4 w-4" />
+                패스
               </button>
-            )}
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={() => void handleDecision("yes")}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/20 py-3.5 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/30 hover:text-white disabled:opacity-50"
-            >
-              <Check className="h-4 w-4" />
-              채택
-            </button>
+              {round === 1 && (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => void handleDecision("hold")}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 bg-amber-500/10 py-3 text-sm font-semibold text-amber-200 transition hover:bg-amber-500/20 hover:text-amber-100 disabled:opacity-50 sm:py-3.5"
+                >
+                  <Clock className="h-4 w-4" />
+                  보류
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleDecision("yes")}
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/50 bg-emerald-500/20 py-3 text-sm font-semibold text-emerald-200 transition hover:bg-emerald-500/30 hover:text-white disabled:opacity-50 sm:py-3.5"
+              >
+                <Check className="h-4 w-4" />
+                채택
+              </button>
+            </div>
+            <p className="hidden text-center text-[11px] text-slate-500 sm:block">
+              키보드 보조 단축키: ← 패스 · → 채택
+            </p>
           </div>
-          <p className="mt-3 text-center text-[11px] text-slate-500">
-            키보드 보조 단축키: ← 패스 · → 채택
-          </p>
         </div>
       )}
     </main>
