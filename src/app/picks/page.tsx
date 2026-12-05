@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
@@ -35,8 +35,15 @@ function formatStars(n: number): string {
   return String(n);
 }
 
+function formatDate(iso?: string | null): string {
+  if (!iso) return "-";
+  return iso.slice(0, 10);
+}
+
 export default function PicksPage() {
+  const router = useRouter();
   const [data, setData] = useState<PicksApiResponse | null>(null);
+  const [taskTitle, setTaskTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -47,19 +54,20 @@ export default function PicksPage() {
       setError(null);
       try {
         const state = loadState();
+        setTaskTitle(state.task);
         const res = await fetch("/api/picks", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(state),
         });
         if (!res.ok) {
-          setError("추천 목록을 불러오지 못했습니다.");
+          setError("레퍼런스 덱을 불러오지 못했습니다.");
           return;
         }
         const json = (await res.json()) as PicksApiResponse;
         setData(json);
       } catch {
-        setError("네트워크 오류로 추천 목록을 불러오지 못했습니다.");
+        setError("네트워크 오류로 레퍼런스 덱을 불러오지 못했습니다.");
       } finally {
         setLoading(false);
       }
@@ -67,8 +75,12 @@ export default function PicksPage() {
     void load();
   }, []);
 
-  const buildMarkdown = () => {
+  const buildNotionMarkdown = () => {
     if (!data) return "";
+    const heading = taskTitle
+      ? `# 레퍼런스 덱: ${taskTitle}`
+      : `# 레퍼런스 덱 (${data.picks.length}개)`;
+
     const kwLine = data.topKeywords
       .map(
         (k) =>
@@ -76,29 +88,40 @@ export default function PicksPage() {
       )
       .join(" ");
 
-    const lines = [
-      `# My RepoPick Recommendations (${data.picks.length})`,
-      "",
-      data.topKeywords.length > 0 ? `**Keyword Profile:** ${kwLine}` : "",
-      "",
-      ...data.picks.map(
-        (r, i) =>
-          `${i + 1}. **[${r.fullName}](${r.url})** (Score: ${r.score.toFixed(
-            1
-          )} · ★ ${formatStars(r.stars)}${
-            r.language ? ` · ${r.language}` : ""
-          }) — ${r.description || "No description"}`
-      ),
+    const tableHeader = [
+      "| 리포지토리 | 한 줄 요약 | 채택 근거(매칭 키워드) | Stars | 최근 업데이트 | License |",
+      "| :--- | :--- | :--- | ---: | :---: | :---: |",
     ];
-    return lines.filter((l, idx) => idx !== 2 || l !== "").join("\n");
+
+    const rows = data.picks.map((r) => {
+      const safeDesc = (r.description || "-").replace(/\|/g, "\\|");
+      const matched =
+        r.matchedKeywords.length > 0
+          ? r.matchedKeywords.map((k) => `#${k}`).join(", ")
+          : "-";
+      return `| [${r.fullName}](${r.url}) | ${safeDesc} | ${matched} | ${formatStars(
+        r.stars
+      )} | ${formatDate(r.pushedAt)} | ${r.license ?? "-"} |`;
+    });
+
+    return [
+      heading,
+      "",
+      data.topKeywords.length > 0 ? `**키워드 프로필:** ${kwLine}` : "",
+      "",
+      ...tableHeader,
+      ...rows,
+    ]
+      .filter((line, idx) => idx !== 2 || line !== "")
+      .join("\n");
   };
 
   const handleCopyMarkdown = async () => {
-    const md = buildMarkdown();
+    const md = buildNotionMarkdown();
     try {
       await navigator.clipboard.writeText(md);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 2200);
     } catch {
       setError("클립보드 복사에 실패했습니다.");
     }
@@ -108,7 +131,7 @@ export default function PicksPage() {
     return (
       <main className="mx-auto max-w-5xl px-4 py-16 text-center text-slate-400">
         <Loader2 className="mx-auto h-6 w-6 animate-spin text-indigo-400" />
-        <p className="mt-3 text-sm">개인화 추천 목록 불러오는 중...</p>
+        <p className="mt-3 text-sm">레퍼런스 덱 불러오는 중...</p>
       </main>
     );
   }
@@ -129,131 +152,193 @@ export default function PicksPage() {
   );
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-10">
-      <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold text-white">
-            개인화 Git Repo 추천 목록{" "}
+    <main className="mx-auto max-w-5xl px-4 py-8">
+      {/* Header with Task Title & Notion Markdown Copy */}
+      <div className="mb-6 flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <div className="text-xs font-semibold uppercase tracking-wider text-indigo-300">
+            레퍼런스 덱
+          </div>
+          <h1 className="mt-1 break-words text-xl font-bold text-white sm:text-2xl">
+            {taskTitle || "채택한 GitHub 레퍼런스 비교표"}{" "}
             <span className="text-emerald-400">({data.picks.length})</span>
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            총 {data.stats.totalDecided}장 스크리닝 · Yes {data.stats.yesCount} ·
-            No {data.stats.noCount}
+            총 {data.stats.totalDecided}장 검토 · 채택 {data.stats.yesCount}장
           </p>
         </div>
+
         {data.picks.length > 0 && (
-          <button
-            type="button"
-            onClick={() => void handleCopyMarkdown()}
-            className="inline-flex items-center gap-2 self-start rounded-xl bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-400 sm:self-auto"
-          >
-            {copied ? (
-              <>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleCopyMarkdown()}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-400"
+            >
+              {copied ? (
                 <Check className="h-4 w-4 text-emerald-200" />
-                Markdown 복사됨
-              </>
-            ) : (
-              <>
+              ) : (
                 <Copy className="h-4 w-4" />
-                Markdown 복사
-              </>
+              )}
+              Notion용 Markdown 복사
+            </button>
+            {copied && (
+              <span className="text-xs font-semibold text-emerald-400">
+                복사됨
+              </span>
             )}
-          </button>
+          </div>
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <section className="lg:col-span-8">
-          {data.picks.length === 0 ? (
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-slate-400">
-                <FolderGit2 className="h-6 w-6" />
-              </div>
-              <h2 className="text-lg font-bold text-white">
-                아직 Yes로 선택한 리포지토리가 없습니다
-              </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                카드 스크리닝 화면에서 관심 있는 Git Repo에 Yes를 누르면 점수
-                순으로 이곳에 정리됩니다.
-              </p>
-              <Link
-                href="/screen"
-                className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400"
-              >
-                카드 스크리닝하러 가기
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {data.picks.map((repo, idx) => (
-                <article
-                  key={repo.fullName}
-                  className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5 transition hover:border-slate-700"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs text-slate-500">
-                          #{idx + 1}
-                        </span>
+      {data.picks.length === 0 ? (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-800 text-slate-400">
+            <FolderGit2 className="h-6 w-6" />
+          </div>
+          <h2 className="text-lg font-bold text-white">
+            아직 채택한 레퍼런스가 없습니다
+          </h2>
+          <p className="mt-2 text-sm text-slate-400">
+            플래시카드 화면에서 마음에 드는 리포지토리를 채택하면 비교표와
+            Notion용 Markdown이 자동으로 완성됩니다.
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push("/screen")}
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-400"
+          >
+            카드 스크리닝으로 이동
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {/* Desktop Comparison Table */}
+          <div className="hidden overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/60 md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-slate-800 bg-slate-950/70 text-xs text-slate-400">
+                    <th className="px-4 py-3 font-semibold">리포지토리</th>
+                    <th className="px-4 py-3 font-semibold">한 줄 요약</th>
+                    <th className="px-4 py-3 font-semibold">채택 근거 (매칭 키워드)</th>
+                    <th className="px-4 py-3 font-semibold">Stars</th>
+                    <th className="px-4 py-3 font-semibold">최근 업데이트</th>
+                    <th className="px-4 py-3 font-semibold">License</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/80">
+                  {data.picks.map((repo) => (
+                    <tr
+                      key={repo.fullName}
+                      className="transition hover:bg-slate-800/30"
+                    >
+                      <td className="px-4 py-3.5 align-top font-semibold text-white">
                         <a
                           href={repo.url}
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-base font-bold text-white hover:text-indigo-300"
+                          className="inline-flex items-center gap-1 hover:text-indigo-300"
                         >
                           {repo.fullName}
-                          <ExternalLink className="h-3.5 w-3.5 opacity-75" />
+                          <ExternalLink className="h-3.5 w-3.5 opacity-70" />
                         </a>
-                      </div>
-                      <div className="mt-1 flex items-center gap-3 text-xs text-slate-400">
-                        <span className="inline-flex items-center gap-1 text-amber-300">
+                        <div className="mt-1 font-mono text-[11px] text-emerald-400">
+                          Score {repo.score.toFixed(1)}
+                        </div>
+                      </td>
+                      <td className="max-w-xs px-4 py-3.5 align-top text-xs leading-relaxed text-slate-300">
+                        {repo.description || "-"}
+                      </td>
+                      <td className="px-4 py-3.5 align-top">
+                        <div className="flex flex-wrap gap-1">
+                          {repo.matchedKeywords.length > 0 ? (
+                            repo.matchedKeywords.map((kw) => (
+                              <span
+                                key={kw}
+                                className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-200"
+                              >
+                                #{kw}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-xs text-slate-500">-</span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 align-top text-xs text-amber-300">
+                        <span className="inline-flex items-center gap-1">
                           <Star className="h-3 w-3" />
                           {formatStars(repo.stars)}
                         </span>
-                        {repo.language && <span>{repo.language}</span>}
-                      </div>
-                    </div>
-                    <span className="shrink-0 rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald-300">
-                      Score {repo.score.toFixed(1)}
-                    </span>
-                  </div>
-
-                  <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                    {repo.description || "설명이 없는 리포지토리입니다."}
-                  </p>
-
-                  {repo.topics.length > 0 && (
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {repo.topics.map((t) => (
-                        <span
-                          key={t}
-                          className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300"
-                        >
-                          #{t.toLowerCase()}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </article>
-              ))}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 align-top text-xs text-slate-300">
+                        {formatDate(repo.pushedAt)}
+                      </td>
+                      <td className="whitespace-nowrap px-4 py-3.5 align-top text-xs text-slate-300">
+                        {repo.license ?? "-"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          )}
-        </section>
+          </div>
 
-        <aside className="lg:col-span-4">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
+          {/* Mobile Card List */}
+          <div className="space-y-3 md:hidden">
+            {data.picks.map((repo) => (
+              <article
+                key={repo.fullName}
+                className="rounded-2xl border border-slate-800 bg-slate-900/60 p-4"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <a
+                    href={repo.url}
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 break-all text-sm font-bold text-white hover:text-indigo-300"
+                  >
+                    {repo.fullName}
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                  </a>
+                  <span className="shrink-0 font-mono text-xs text-emerald-400">
+                    {repo.score.toFixed(1)}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-slate-300">
+                  {repo.description || "-"}
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-1">
+                  {repo.matchedKeywords.map((kw) => (
+                    <span
+                      key={kw}
+                      className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] text-emerald-200"
+                    >
+                      #{kw}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-400">
+                  <span className="text-amber-300">★ {formatStars(repo.stars)}</span>
+                  <span>업데이트 {formatDate(repo.pushedAt)}</span>
+                  <span>{repo.license ?? "라이선스 정보 없음"}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Keyword Profile */}
+          <section className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
             <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
               <Sparkles className="h-4 w-4 text-indigo-400" />
               키워드 프로필 (Top 10)
             </div>
-
             {data.topKeywords.length === 0 ? (
               <p className="text-xs text-slate-500">
                 아직 누적된 키워드 가중치가 없습니다.
               </p>
             ) : (
-              <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {data.topKeywords.map((item) => {
                   const pct = Math.min(
                     100,
@@ -291,9 +376,9 @@ export default function PicksPage() {
                 })}
               </div>
             )}
-          </div>
-        </aside>
-      </div>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
