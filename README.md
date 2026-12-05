@@ -1,81 +1,61 @@
-# RepoPick — GitHub Repo 개인화 카드 스크리닝
+# RepoPick — 연구·공부용 GitHub 레퍼런스 플래시카드
 
 ## 1. 문제정의 (Problem Definition)
-GitHub에는 매일 수많은 오픈소스 리포지토리가 올라오지만, **정보가 너무 많아 개인에게 맞는 repo를 고르기 어렵습니다.**  
-검색 결과에서 탭을 여러 개 열고 긴 README를 훑는 과정은 피로도가 높고, 단순 Star만으로는 "내가 선호하거나 제외하고 싶은 기술 키워드"가 학습되지 않습니다.
+GitHub에는 수많은 오픈소스 리포지토리가 있지만, **정보가 너무 많아 지금 하려는 과제나 공부에 딱 맞는 레퍼런스를 고르기 어렵습니다.**  
+**RepoPick**은 과제 문장에서 규칙 기반으로 핵심 키워드를 추출하고, GitHub 리포지토리를 **앞/뒤로 뒤집는 플래시카드**로 한 장씩 보여줍니다. `채택 / 보류 / 패스`로 빠르게 선별하면 브라우저(`localStorage`)에 키워드 가중치가 누적되어 다음 카드와 최종 **레퍼런스 덱 비교표**가 실시간 개인화됩니다.
 
-**RepoPick**은 리포지토리를 **카드 한 장씩** 보여주고 `Yes / No`로 빠르게 스크리닝하면, 카드의 핵심 키워드(`topics`, `language`)가 SQLite DB에 가중치로 누적되어 **다음 카드와 최종 추천 목록을 실시간 개인화 랭킹**하는 도구입니다.
-
-- **타겟 유저**: Git 기반 기술 정보(오픈소스, 라이브러리, 개발 도구, 레퍼런스)가 필요한 유저
-- **Input**: 관심 키워드(온보딩) + 카드별 `Yes / No`
-- **Output**: 개인화된 Git Repo 추천 목록 (`/picks`, Markdown 복사 지원) + 상위 10개 키워드 프로필
-- **핵심 원칙**: LLM 호출 없이 투명한 규칙 기반 스코어링 (`Yes`: `+1.0`, `No`: `-0.5`)
-
-자세한 범위와 하지 말아야 할 것들은 [`docs/SCOPE.md`](docs/SCOPE.md)를 참고하세요.
+- **타겟 유저**: Git 기반 레퍼런스 탐색이 필요한 개발자·연구자·학생
+- **Input**: 과제 문장(또는 예시 과제/프리셋) + 카드별 `채택 / 보류 / 패스`
+- **Output**: 과제별 채택 레포 비교표 + 선별 소요 시간 + `Notion용 Markdown 복사` + 키워드 프로필
+- **핵심 원칙**: 로그인 없음, LLM 호출 없음, 서버 파일 쓰기 없음(Vercel 서버리스 즉시 배포 가능)
 
 ---
 
-## 2. 사용 흐름 (User Flow)
+## 2. 심사 3단계 시나리오 (30초 핵심 체험)
 
-1. **온보딩 (`/`)**: 관심 키워드를 쉼표로 구분해 입력 (예: `ai, agent, typescript`) → `POST /api/profile`로 키워드 가중치 `+1.0` 시드 및 GitHub Search API 결과 DB 저장
-2. **카드 스크리닝 (`/screen`)**:
-   - 한 번에 한 장씩 repo 카드(이름, 설명, stars, language, 키워드 chip, 매칭 키워드 강조) 표시
-   - `Yes / No` 버튼 또는 키보드 화살표(`→` Yes / `←` No)로 빠르게 판단
-   - 결정 즉시 `POST /api/decision`이 DB에 저장하고 키워드 가중치를 갱신
-3. **추천 결과 Output (`/picks`)**:
-   - `Yes`로 선별한 리포지토리를 개인화 점수 내림차순으로 표시
-   - 누적된 **상위 10개 키워드 프로필** 시각화 + **Markdown 복사** 버튼 제공
+1. **1단계 — 첫 화면 (`/`)**: `[예시 과제로 체험하기]` 버튼 클릭 (외부 API 호출 없이 퀀트 리서치 실제 스냅샷 덱으로 `/screen` 즉시 이동)
+2. **2단계 — 플래시카드 (`/screen`)**: 카드를 확인(필요 시 `[뒤집기]`로 추천 근거·라이선스·업데이트 확인)하고 `[채택]` 3회 클릭
+3. **3단계 — 레퍼런스 덱 (`/picks`)**: 상단 `[레퍼런스 덱 보기]` 버튼 클릭 → 채택 레포 비교표, 선별 소요 시간, `[Notion용 Markdown 복사]` 확인
 
 ---
 
-## 3. 실행 방법
+## 3. 로컬 실행 방법
 
 ```bash
-# 1. 의존성 설치
 npm install
-
-# 2. 개발 서버 실행 (http://localhost:3000)
-npm run dev
+npm run dev        # 개발 서버 (http://localhost:3000)
 ```
 
-### 주요 스크립트
+프로덕션 빌드 및 실행:
+
+```bash
+npm run build
+npm run start      # http://localhost:3000
+```
+
+주요 검증 스크립트:
 
 ```bash
 npm run typecheck  # TypeScript 타입 검사 (tsc --noEmit)
 npm run lint       # ESLint 검사
-npm run test       # Vitest 단위 테스트 (DB, GitHub client, Scoring)
+npm run test       # Vitest 단위 테스트
 npm run build      # 프로덕션 빌드
-npm run reset      # 데모용 data/app.db 초기화
 ```
 
 ---
 
-## 4. `GITHUB_TOKEN` 설정 (선택 사항)
+## 4. Vercel 배포 방법 & 환경변수
 
-`GITHUB_TOKEN`이 없어도 동작합니다. 다만 GitHub Search API의 비인증 요청 제한(분당 10회)에 걸리거나 네트워크 오류(`403`/`429`)가 발생하면 내장된 20개 로컬 fixture(`src/lib/fixtures/repos.json`)로 자동 fallback 됩니다.
+RepoPick은 서버 DB 없이 **stateless API + 브라우저 `localStorage`**로 동작하므로 Vercel에 바로 배포할 수 있습니다.
 
-실제 GitHub 검색 한도를 높이려면 `.env.local` 파일을 만들고 토큰을 설정하세요 (`.gitignore`에 의해 커밋되지 않습니다):
-
-```bash
-GITHUB_TOKEN=ghp_your_personal_access_token
-```
-
----
-
-## 5. 2분 데모 시나리오
-
-1. **DB 초기화 (10초)**
-   ```bash
-   npm run reset
-   npm run dev
-   ```
-2. **온보딩 입력 (20초)**: `http://localhost:3000` 접속 → `ai, agent, typescript` 입력 후 **스크리닝 시작하기** 클릭.
-3. **카드 스크리닝 체험 (50초)**: `/screen`에서 매칭 키워드가 강조된 카드를 보며 `→` (Yes) 4~5장, `←` (No) 2~3장 빠르게 넘김. 상단의 `결정한 카드` 카운트 증가 확인.
-4. **Output 확인 & 공유 (40초)**: 상단 **추천 결과 (`/picks`)** 클릭 → 점수 내림차순으로 정렬된 나만의 Git Repo 목록과 **Top 10 키워드 프로필** 확인 → **Markdown 복사** 버튼으로 즉시 문서/노트에 붙여넣기.
+1. GitHub 저장소를 Vercel 프로젝트로 Import (Framework Preset: **Next.js** 자동 감지)
+2. **Environment Variables** 설정 (선택 사항):
+   - `GITHUB_TOKEN`: GitHub Personal Access Token (미설정 시에도 비인증 API + 로컬 스냅샷 fixture로 정상 동작하며, 설정 시 GitHub Search API 호출 한도가 크게 늘어납니다)
+3. **Deploy** 클릭 후 생성된 URL에서 바로 3단계 시나리오 실행 가능
 
 ---
 
-## 6. 기술 스택
+## 5. 기술 스택
 - **Framework**: Next.js (App Router) + TypeScript + Tailwind CSS
-- **Database**: `better-sqlite3` (`data/app.db`)
+- **State**: Browser `localStorage` + Stateless Next.js API Routes
 - **Test**: Vitest
