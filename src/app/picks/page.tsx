@@ -12,6 +12,7 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
+import { loadState } from "@/lib/storage";
 import type { RankedRepoCard } from "@/lib/types";
 
 interface KeywordEntry {
@@ -45,7 +46,12 @@ export default function PicksPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch("/api/picks", { cache: "no-store" });
+        const state = loadState();
+        const res = await fetch("/api/picks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state),
+        });
         if (!res.ok) {
           setError("추천 목록을 불러오지 못했습니다.");
           return;
@@ -64,7 +70,10 @@ export default function PicksPage() {
   const buildMarkdown = () => {
     if (!data) return "";
     const kwLine = data.topKeywords
-      .map((k) => `\`#${k.keyword} (${k.weight >= 0 ? "+" : ""}${k.weight.toFixed(1)})\``)
+      .map(
+        (k) =>
+          `\`#${k.keyword} (${k.weight >= 0 ? "+" : ""}${k.weight.toFixed(1)})\``
+      )
       .join(" ");
 
     const lines = [
@@ -121,7 +130,6 @@ export default function PicksPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-10">
-      {/* Header */}
       <div className="mb-8 flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/60 p-6 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold text-white">
@@ -155,7 +163,6 @@ export default function PicksPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Picks List */}
         <section className="lg:col-span-8">
           {data.picks.length === 0 ? (
             <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center">
@@ -192,7 +199,6 @@ export default function PicksPage() {
                         </span>
                         <a
                           href={repo.url}
-                          target="_blank"
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 text-base font-bold text-white hover:text-indigo-300"
                         >
@@ -235,7 +241,6 @@ export default function PicksPage() {
           )}
         </section>
 
-        {/* Keyword Profile Sidebar */}
         <aside className="lg:col-span-4">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
             <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
@@ -266,7 +271,9 @@ export default function PicksPage() {
                             isPositive ? "text-emerald-400" : "text-rose-400"
                           }`}
                         >
-                          {isPositive ? `+${item.weight.toFixed(1)}` : item.weight.toFixed(1)}
+                          {isPositive
+                            ? `+${item.weight.toFixed(1)}`
+                            : item.weight.toFixed(1)}
                         </span>
                       </div>
                       <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">

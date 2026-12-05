@@ -1,0 +1,126 @@
+import { applyDecision } from "./scoring";
+import type {
+  AppStorageState,
+  Decision,
+  KeywordWeights,
+  RepoCard,
+  Verdict,
+} from "./types";
+
+export const STORAGE_KEY = "repopick_state_v1";
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function getDefaultStorage(): StorageLike | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+export function createEmptyState(): AppStorageState {
+  return {
+    repos: [],
+    decisions: [],
+    weights: {},
+  };
+}
+
+export function loadState(storage?: StorageLike | null): AppStorageState {
+  const store = storage === undefined ? getDefaultStorage() : storage;
+  if (!store) return createEmptyState();
+
+  try {
+    const raw = store.getItem(STORAGE_KEY);
+    if (!raw) return createEmptyState();
+    const parsed = JSON.parse(raw) as Partial<AppStorageState>;
+    return {
+      repos: Array.isArray(parsed.repos) ? parsed.repos : [],
+      decisions: Array.isArray(parsed.decisions) ? parsed.decisions : [],
+      weights:
+        parsed.weights && typeof parsed.weights === "object"
+          ? parsed.weights
+          : {},
+    };
+  } catch {
+    return createEmptyState();
+  }
+}
+
+export function saveState(
+  state: AppStorageState,
+  storage?: StorageLike | null
+): AppStorageState {
+  const store = storage === undefined ? getDefaultStorage() : storage;
+  if (store) {
+    try {
+      store.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore quota errors in constrained environments
+    }
+  }
+  return state;
+}
+
+export function clearState(storage?: StorageLike | null): void {
+  const store = storage === undefined ? getDefaultStorage() : storage;
+  if (store) {
+    store.removeItem(STORAGE_KEY);
+  }
+}
+
+export function upsertReposInState(
+  state: AppStorageState,
+  incoming: RepoCard[]
+): AppStorageState {
+  const map = new Map<string, RepoCard>();
+  for (const r of state.repos) {
+    map.set(r.fullName, r);
+  }
+  for (const r of incoming) {
+    map.set(r.fullName, r);
+  }
+  return {
+    ...state,
+    repos: [...map.values()],
+  };
+}
+
+export function seedKeywordsInState(
+  state: AppStorageState,
+  keywords: string[]
+): AppStorageState {
+  const weights: KeywordWeights = { ...state.weights };
+  for (const raw of keywords) {
+    const kw = raw.trim().toLowerCase();
+    if (!kw) continue;
+    weights[kw] = Number(((weights[kw] ?? 0) + 1.0).toFixed(4));
+  }
+  return { ...state, weights };
+}
+
+export function recordDecisionInState(
+  state: AppStorageState,
+  repo: RepoCard,
+  verdict: Verdict,
+  decidedAt: string = new Date().toISOString()
+): AppStorageState {
+  const filtered = state.decisions.filter((d) => d.fullName !== repo.fullName);
+  const nextDecision: Decision = {
+    fullName: repo.fullName,
+    verdict,
+    decidedAt,
+  };
+  const nextWeights = applyDecision(repo, verdict, state.weights);
+  return {
+    ...state,
+    decisions: [nextDecision, ...filtered],
+    weights: nextWeights,
+  };
+}

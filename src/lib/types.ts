@@ -21,3 +21,9 @@ export interface RankedRepoCard extends RepoCard {
   score: number;
   matchedKeywords: string[];
 }
+
+export interface AppStorageState {
+  repos: RepoCard[];
+  decisions: Decision[];
+  weights: KeywordWeights;
+}

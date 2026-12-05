@@ -1,16 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { bumpWeight, getWeights, upsertRepo } from "@/lib/db";
 import { searchRepos } from "@/lib/github";
+import type { KeywordWeights } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON body" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
   if (
@@ -38,18 +35,17 @@ export async function POST(req: NextRequest) {
   }
 
   const uniqueKeywords = [...new Set(keywords)];
+  const weights: KeywordWeights = {};
   for (const kw of uniqueKeywords) {
-    bumpWeight(kw, 1.0);
+    weights[kw] = 1.0;
   }
 
   const repos = await searchRepos(uniqueKeywords, 30);
-  for (const repo of repos) {
-    upsertRepo(repo);
-  }
 
   return NextResponse.json({
     keywords: uniqueKeywords,
     repoCount: repos.length,
-    weights: getWeights(),
+    repos,
+    weights,
   });
 }

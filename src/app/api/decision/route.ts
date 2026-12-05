@@ -1,66 +1,73 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  bumpWeight,
-  getDecisions,
-  getRepoByFullName,
-  getWeights,
-  saveDecision,
-} from "@/lib/db";
-import { keywordsOf, NO_DELTA, YES_DELTA } from "@/lib/scoring";
-import type { Verdict } from "@/lib/types";
+import { applyDecision } from "@/lib/scoring";
+import type { KeywordWeights, RepoCard, Verdict } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
   let body: unknown;
   try {
     body = await req.json();
   } catch {
-    return NextResponse.json(
-      { error: "Invalid JSON body" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
   if (!body || typeof body !== "object") {
     return NextResponse.json(
-      { error: "fullName and verdict ('yes' | 'no') are required" },
+      { error: "repo (or fullName) and verdict ('yes' | 'no') are required" },
       { status: 400 }
     );
   }
 
-  const { fullName, verdict } = body as {
+  const { fullName, repo, verdict, weights } = body as {
     fullName?: unknown;
+    repo?: unknown;
     verdict?: unknown;
+    weights?: unknown;
   };
 
-  if (
-    typeof fullName !== "string" ||
-    fullName.trim().length === 0 ||
-    (verdict !== "yes" && verdict !== "no")
-  ) {
+  if (verdict !== "yes" && verdict !== "no") {
     return NextResponse.json(
-      { error: "fullName (non-empty string) and verdict ('yes' | 'no') are required" },
+      { error: "verdict must be 'yes' or 'no'" },
       { status: 400 }
     );
   }
 
-  const trimmedName = fullName.trim();
-  const repo = getRepoByFullName(trimmedName);
-  if (!repo) {
+  const repoObj =
+    repo && typeof repo === "object" ? (repo as Partial<RepoCard>) : null;
+  const resolvedName =
+    typeof fullName === "string" && fullName.trim().length > 0
+      ? fullName.trim()
+      : typeof repoObj?.fullName === "string" && repoObj.fullName.trim().length > 0
+      ? repoObj.fullName.trim()
+      : "";
+
+  if (!resolvedName) {
     return NextResponse.json(
-      { error: `Repository '${trimmedName}' not found` },
+      { error: "fullName is required" },
       { status: 400 }
     );
   }
 
-  const decision = saveDecision(trimmedName, verdict as Verdict);
-  const delta = verdict === "yes" ? YES_DELTA : NO_DELTA;
-  for (const kw of keywordsOf(repo)) {
-    bumpWeight(kw, delta);
-  }
+  const baseWeights: KeywordWeights =
+    weights && typeof weights === "object" ? (weights as KeywordWeights) : {};
+
+  const nextWeights = repoObj
+    ? applyDecision(
+        {
+          topics: Array.isArray(repoObj.topics) ? repoObj.topics : [],
+          language:
+            typeof repoObj.language === "string" ? repoObj.language : null,
+        },
+        verdict as Verdict,
+        baseWeights
+      )
+    : baseWeights;
 
   return NextResponse.json({
-    decision,
-    decidedCount: getDecisions().length,
-    weights: getWeights(),
+    decision: {
+      fullName: resolvedName,
+      verdict,
+      decidedAt: new Date().toISOString(),
+    },
+    weights: nextWeights,
   });
 }

@@ -3,6 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import {
+  loadState,
+  saveState,
+  seedKeywordsInState,
+  upsertReposInState,
+} from "@/lib/storage";
+import type { RepoCard } from "@/lib/types";
 
 const SAMPLE_SETS = [
   "ai, agent, typescript",
@@ -23,14 +30,12 @@ export default function OnboardingPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [touched, setTouched] = useState(false);
 
   const parsed = parseKeywords(input);
   const isEmpty = parsed.length === 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setTouched(true);
     setError(null);
 
     if (isEmpty) {
@@ -45,11 +50,23 @@ export default function OnboardingPage() {
         body: JSON.stringify({ keywords: parsed }),
       });
 
-      const data = (await res.json()) as { error?: string };
+      const data = (await res.json()) as {
+        error?: string;
+        keywords?: string[];
+        repos?: RepoCard[];
+      };
       if (!res.ok) {
         setError(data.error ?? "프로필 생성 중 오류가 발생했습니다.");
         return;
       }
+
+      const current = loadState();
+      const withKeywords = seedKeywordsInState(
+        current,
+        data.keywords ?? parsed
+      );
+      const next = upsertReposInState(withKeywords, data.repos ?? []);
+      saveState(next);
 
       router.push("/screen");
     } catch {
@@ -94,7 +111,6 @@ export default function OnboardingPage() {
           value={input}
           onChange={(e) => {
             setInput(e.target.value);
-            if (!touched) setTouched(true);
             if (error) setError(null);
           }}
           placeholder="예: ai, agent, typescript, cli"
@@ -122,7 +138,6 @@ export default function OnboardingPage() {
           </div>
         )}
 
-        {/* Quick sample fills */}
         <div className="mt-4">
           <div className="mb-1.5 text-[11px] font-medium text-slate-500">
             빠른 예시 입력:
@@ -135,7 +150,6 @@ export default function OnboardingPage() {
                 disabled={loading}
                 onClick={() => {
                   setInput(sample);
-                  setTouched(true);
                   setError(null);
                 }}
                 className="rounded-lg border border-slate-800 bg-slate-800/60 px-2.5 py-1 text-xs text-slate-300 transition hover:border-slate-600 hover:text-white"

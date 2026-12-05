@@ -11,6 +11,12 @@ import {
   Star,
   X,
 } from "lucide-react";
+import {
+  loadState,
+  recordDecisionInState,
+  saveState,
+  upsertReposInState,
+} from "@/lib/storage";
 import type { RankedRepoCard, Verdict } from "@/lib/types";
 
 interface CardsApiResponse {
@@ -36,12 +42,27 @@ export default function ScreenPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/cards?limit=10", { cache: "no-store" });
+      const state = loadState();
+      const decidedNames = state.decisions.map((d) => d.fullName);
+
+      const res = await fetch("/api/cards", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          repos: state.repos.length > 0 ? state.repos : undefined,
+          weights: state.weights,
+          decided: decidedNames,
+          limit: 10,
+        }),
+      });
       if (!res.ok) {
         setError("카드를 불러오지 못했습니다.");
         return;
       }
       const data = (await res.json()) as CardsApiResponse;
+      if (state.repos.length === 0 && data.cards.length > 0) {
+        saveState(upsertReposInState(state, data.cards));
+      }
       setCards(data.cards);
       setDecidedCount(data.decidedCount);
       setRemainingCount(data.remainingCount);
@@ -53,7 +74,7 @@ export default function ScreenPage() {
   }, []);
 
   useEffect(() => {
-    fetchBatch();
+    void fetchBatch();
   }, [fetchBatch]);
 
   const currentCard = cards[0] ?? null;
@@ -65,22 +86,11 @@ export default function ScreenPage() {
       setError(null);
 
       try {
-        const res = await fetch("/api/decision", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            fullName: currentCard.fullName,
-            verdict,
-          }),
-        });
+        const current = loadState();
+        const nextState = recordDecisionInState(current, currentCard, verdict);
+        saveState(nextState);
 
-        if (!res.ok) {
-          setError("결정을 저장하지 못했습니다.");
-          return;
-        }
-
-        const data = (await res.json()) as { decidedCount: number };
-        setDecidedCount(data.decidedCount);
+        setDecidedCount(nextState.decisions.length);
         setRemainingCount((prev) => Math.max(0, prev - 1));
 
         const rest = cards.slice(1);
@@ -91,7 +101,7 @@ export default function ScreenPage() {
           setCards(rest);
         }
       } catch {
-        setError("결정 저장 중 네트워크 오류가 발생했습니다.");
+        setError("결정 저장 중 오류가 발생했습니다.");
       } finally {
         setSubmitting(false);
       }
@@ -134,7 +144,6 @@ export default function ScreenPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      {/* Top Status Bar */}
       <div className="mb-6 flex items-center justify-between rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-sm">
         <div className="flex items-center gap-3 text-slate-300">
           <span>
@@ -196,7 +205,6 @@ export default function ScreenPage() {
         </div>
       ) : (
         <div className="rounded-2xl border border-slate-700/80 bg-gradient-to-b from-slate-900 to-[#0d1320] p-6 shadow-2xl">
-          {/* Personalization Match Badge */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/35 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200">
               <Sparkles className="h-3.5 w-3.5 text-indigo-400" />
@@ -209,14 +217,12 @@ export default function ScreenPage() {
             </span>
           </div>
 
-          {/* Repo Header */}
           <div className="flex items-start justify-between gap-3">
             <h1 className="break-all text-2xl font-bold tracking-tight text-white">
               {currentCard.fullName}
             </h1>
             <a
               href={currentCard.url}
-              target="_blank"
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-500 hover:text-white"
             >
@@ -225,7 +231,6 @@ export default function ScreenPage() {
             </a>
           </div>
 
-          {/* Meta: Stars & Language */}
           <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-400">
             <span className="inline-flex items-center gap-1 font-medium text-amber-300">
               <Star className="h-3.5 w-3.5 fill-amber-400/20" />
@@ -238,12 +243,10 @@ export default function ScreenPage() {
             )}
           </div>
 
-          {/* Description */}
           <p className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-sm leading-relaxed text-slate-200">
             {currentCard.description || "설명이 없는 리포지토리입니다."}
           </p>
 
-          {/* Keyword Chips with matchedKeywords highlight */}
           <div className="mt-5">
             <div className="mb-2 text-[11px] font-medium text-slate-400">
               키워드 (강조된 태그는 내 선호 프로필과 매칭됨)
@@ -271,7 +274,6 @@ export default function ScreenPage() {
             </div>
           </div>
 
-          {/* Yes / No Controls */}
           <div className="mt-8 grid grid-cols-2 gap-3">
             <button
               type="button"
