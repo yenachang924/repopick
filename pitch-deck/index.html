@@ -57,6 +57,10 @@
       position: relative;
       width: 1920px;
       height: 1080px;
+      min-width: 1920px;
+      min-height: 1080px;
+      flex-shrink: 0;
+      aspect-ratio: 16 / 9;
       transform-origin: center center;
       box-shadow: 0 32px 96px rgba(0, 0, 0, 0.55);
       overflow: hidden;
@@ -914,14 +918,14 @@
     /* Slide 10: System Design [A2/B3] */
     .s10-grid {
       display: grid;
-      grid-template-columns: 540px 1fr;
+      grid-template-columns: 520px minmax(0, 1fr);
       height: 100%;
-      padding: 84px 92px 84px 128px;
-      gap: 64px;
+      padding: 84px 88px 84px 116px;
+      gap: 56px;
       align-items: stretch;
     }
 
-    .s10-left { display: flex; flex-direction: column; justify-content: center; }
+    .s10-left { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 
     .s10-stack-list {
       margin-top: 38px;
@@ -939,10 +943,20 @@
     .s10-canvas {
       background: var(--bg-light);
       border-radius: 16px;
-      padding: 36px 40px;
+      padding: 32px 36px;
       display: flex;
-      flex-direction: column;
+      align-items: center;
       justify-content: center;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .s10-canvas svg {
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
     }
 
     /* Slide 11: Distribution & Viral Loop [B4] */
@@ -1851,7 +1865,7 @@
           </div>
 
           <div class="s10-canvas">
-            <svg viewBox="0 0 980 760" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RepoPick Architecture">
+            <svg viewBox="0 0 980 760" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RepoPick Architecture">
               <defs>
                 <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#191819" />
@@ -2161,11 +2175,17 @@
 
       let current = 0;
 
+      const viewportEl = document.getElementById("deck-viewport");
+
       function fitStage() {
-        const vw = window.innerWidth;
-        const vh = window.innerHeight;
+        const vw = viewportEl.clientWidth || window.innerWidth;
+        const vh = viewportEl.clientHeight || window.innerHeight;
         const scale = Math.min(vw / 1920, vh / 1080);
         stage.style.transform = `scale(${scale})`;
+      }
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(fitStage).observe(viewportEl);
       }
 
       function pad2(n) {
