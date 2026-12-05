@@ -23,7 +23,11 @@ import {
 import { getDomainDeck } from "@/lib/domain-decks";
 import { TASK_PRESETS } from "@/lib/task-keywords";
 import { matchedKeywordsOf, rankRepos, scoreRepo } from "@/lib/scoring";
-import { getLicenseBadge, isStaleOrArchived } from "@/lib/repo-badges";
+import {
+  getLicenseBadge,
+  isStaleOrArchived,
+  summarizeVerification,
+} from "@/lib/repo-badges";
 import { getFirstReadPlaces } from "@/lib/first-reads";
 import type { RankedRepoCard, Verdict } from "@/lib/types";
 
@@ -47,6 +51,7 @@ export default function ScreenPage() {
   const router = useRouter();
   const [cards, setCards] = useState<RankedRepoCard[]>([]);
   const [task, setTask] = useState("");
+  const [verifySummary, setVerifySummary] = useState<string | null>(null);
   const [totalCount, setTotalCount] = useState(0);
   const [decidedCount, setDecidedCount] = useState(0);
   const [yesCount, setYesCount] = useState(0);
@@ -75,6 +80,11 @@ export default function ScreenPage() {
     try {
       const state = syncCountsFromState();
       setTask(state.task);
+      setVerifySummary(
+        state.mode === "verify" && state.repos.length > 0
+          ? summarizeVerification(state.repos).text
+          : null
+      );
       const decidedNames = state.decisions.map((d) => d.fullName);
 
       const res = await fetch("/api/cards", {
@@ -258,6 +268,11 @@ export default function ScreenPage() {
           <p className="mt-1.5 truncate text-xs text-slate-400">
             과제: {task}
           </p>
+        )}
+        {verifySummary && (
+          <div className="mt-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-200">
+            검증 요약: {verifySummary}
+          </div>
         )}
         <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
           <div

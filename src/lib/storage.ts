@@ -27,6 +27,7 @@ function getDefaultStorage(): StorageLike | null {
 export function createEmptyState(): AppStorageState {
   return {
     task: "",
+    mode: "task",
     repos: [],
     decisions: [],
     weights: {},
@@ -44,6 +45,7 @@ export function loadState(storage?: StorageLike | null): AppStorageState {
     const parsed = JSON.parse(raw) as Partial<AppStorageState>;
     return {
       task: typeof parsed.task === "string" ? parsed.task : "",
+      mode: parsed.mode === "verify" ? "verify" : "task",
       repos: Array.isArray(parsed.repos) ? parsed.repos : [],
       decisions: Array.isArray(parsed.decisions) ? parsed.decisions : [],
       weights:
@@ -113,13 +115,15 @@ export function startDeckSession(
   task: string,
   keywords: string[],
   repos: RepoCard[],
-  storage?: StorageLike | null
+  storage?: StorageLike | null,
+  mode: "task" | "verify" = "task"
 ): AppStorageState {
   const base = createEmptyState();
   const withKeywords = seedKeywordsInState(base, keywords);
   const next: AppStorageState = {
     ...withKeywords,
     task: task.trim(),
+    mode,
     repos,
     startedAt: Date.now(),
   };

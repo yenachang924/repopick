@@ -33,6 +33,7 @@ export interface RankedRepoCard extends RepoCard {
 
 export interface AppStorageState {
   task: string;
+  mode?: "task" | "verify";
   repos: RepoCard[];
   decisions: Decision[];
   weights: KeywordWeights;

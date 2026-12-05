@@ -16,6 +16,7 @@ import {
 import { loadState, startDeckSession } from "@/lib/storage";
 import { getDomainDeck } from "@/lib/domain-decks";
 import { getFirstReadPlaces } from "@/lib/first-reads";
+import { summarizeVerification } from "@/lib/repo-badges";
 import {
   decodeSharedDeck,
   encodeSharedDeck,
@@ -65,6 +66,7 @@ export default function PicksPage() {
   const [topKeywords, setTopKeywords] = useState<KeywordEntry[]>([]);
   const [totalDecided, setTotalDecided] = useState(0);
   const [taskTitle, setTaskTitle] = useState("");
+  const [verifySummary, setVerifySummary] = useState<string | null>(null);
   const [elapsedLabel, setElapsedLabel] = useState("");
   const [isSharedReadOnly, setIsSharedReadOnly] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -100,6 +102,11 @@ export default function PicksPage() {
 
         const state = loadState();
         setTaskTitle(state.task);
+        setVerifySummary(
+          state.mode === "verify" && state.repos.length > 0
+            ? summarizeVerification(state.repos).text
+            : null
+        );
         const memoMap = new Map<string, string>();
         for (const d of state.decisions) {
           if (d.memo) memoMap.set(d.fullName, d.memo);
@@ -164,6 +171,7 @@ export default function PicksPage() {
     });
 
     const lines = [heading, ""];
+    if (verifySummary) lines.push(`**검증 요약:** ${verifySummary}`);
     if (elapsedLabel) lines.push(`**선별 요약:** ${elapsedLabel}`);
     if (topKeywords.length > 0) lines.push(`**키워드 프로필:** ${kwLine}`);
     lines.push("", ...tableHeader, ...rows);
@@ -267,6 +275,11 @@ export default function PicksPage() {
           <p className="mt-1 text-xs text-slate-400">
             {elapsedLabel || `총 ${totalDecided}장 검토`} · 채택 {picks.length}장
           </p>
+          {verifySummary && (
+            <p className="mt-1.5 text-xs font-semibold text-emerald-300">
+              검증 요약: {verifySummary}
+            </p>
+          )}
         </div>
 
         {picks.length > 0 && (

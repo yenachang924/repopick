@@ -37,3 +37,35 @@ export function getLicenseBadge(license?: string | null): LicenseBadge {
   }
   return { label: "라이선스 확인 필요", tone: "warn" };
 }
+
+export interface VerificationSummary {
+  total: number;
+  usable: number;
+  stale: number;
+  missing: number;
+  text: string;
+}
+
+export function summarizeVerification(
+  repos: Pick<RepoCard, "missing" | "archived" | "pushedAt">[],
+  nowMs: number = Date.now()
+): VerificationSummary {
+  let missing = 0;
+  let stale = 0;
+  for (const r of repos) {
+    if (r.missing) {
+      missing++;
+    } else if (isStaleOrArchived(r, nowMs)) {
+      stale++;
+    }
+  }
+  const total = repos.length;
+  const usable = Math.max(0, total - missing - stale);
+  return {
+    total,
+    usable,
+    stale,
+    missing,
+    text: `${total}개 중 사용 가능 ${usable} · 관리 중단 ${stale} · 존재하지 않음 ${missing}`,
+  };
+}

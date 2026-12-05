@@ -76,7 +76,9 @@ export default function OnboardingPage() {
     startDeckSession(
       "AI 추천 목록 실존·관리 상태 검증 예시",
       ["quant", "python", "backtesting"],
-      [missingFake[0], ...quant, missingFake[1]]
+      [missingFake[0], ...quant, missingFake[1]],
+      undefined,
+      "verify"
     );
     router.push("/screen");
   };
@@ -107,7 +109,9 @@ export default function OnboardingPage() {
       startDeckSession(
         `붙여넣은 추천 목록 검증 (${data.repos.length}개)`,
         ["verify"],
-        data.repos
+        data.repos,
+        undefined,
+        "verify"
       );
       router.push("/screen");
     } catch {
