@@ -29,6 +29,7 @@ import {
   summarizeVerification,
 } from "@/lib/repo-badges";
 import { getFirstReadPlaces } from "@/lib/first-reads";
+import { getFirstLookPaths } from "@/lib/firstLook";
 import type { RankedRepoCard, Verdict } from "@/lib/types";
 
 interface CardsApiResponse {
@@ -777,20 +778,34 @@ export default function ScreenPage() {
 
               {(() => {
                 const firstReads = getFirstReadPlaces(currentCard);
-                if (firstReads.length === 0) return null;
+                if (firstReads.length > 0) {
+                  return (
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs">
+                      <div className="font-semibold text-sky-300">먼저 볼 곳</div>
+                      <ul className="mt-2 space-y-1.5">
+                        {firstReads.map((place) => (
+                          <li key={place.url}>
+                            <a
+                              href={place.url}
+                              className="text-indigo-300 underline-offset-2 hover:text-indigo-200 hover:underline"
+                            >
+                              {place.label}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                }
+                const estimatedPaths = getFirstLookPaths(task);
                 return (
                   <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs">
-                    <div className="font-semibold text-sky-300">먼저 볼 곳</div>
-                    <ul className="mt-2 space-y-1.5">
-                      {firstReads.map((place) => (
-                        <li key={place.url}>
-                          <a
-                            href={place.url}
-                            className="text-indigo-300 underline-offset-2 hover:text-indigo-200 hover:underline"
-                          >
-                            {place.label}
-                          </a>
-                        </li>
+                    <div className="font-semibold text-sky-300">
+                      먼저 볼 곳 (추정)
+                    </div>
+                    <ul className="mt-2 space-y-1.5 text-slate-300">
+                      {estimatedPaths.map((p) => (
+                        <li key={p}>{p}</li>
                       ))}
                     </ul>
                   </div>

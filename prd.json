@@ -626,6 +626,24 @@
       "dependsOn": [
         "US-032"
       ]
+    },
+    {
+      "id": "US-034",
+      "title": "직접 입력한 과제에도 \"먼저 볼 곳\" 표시",
+      "description": "스냅샷 데이터가 없는 직접 입력 과제 카드 뒷면에도 규칙 기반 추정 경로를 텍스트로 표시한다.",
+      "acceptanceCriteria": [
+        "src/lib/firstLook.ts에 순수 함수 getFirstLookPaths(taskText: string): string[] 구현 (README 포함 1~4개, 빈 배열 금지)",
+        "기존 스냅샷 기반 \"먼저 볼 곳\"이 있으면 그대로 표시, 없을 때만 \"먼저 볼 곳 (추정)\"을 링크 없는 텍스트로 표시",
+        "vitest 테스트 통과 (ci/cd 확인해줘, 아무 말, 빈 문자열)",
+        "npm run check:robot, typecheck, lint, test, build 모두 통과",
+        "commit 후 git push origin HEAD 완료"
+      ],
+      "priority": 34,
+      "passes": true,
+      "notes": "",
+      "dependsOn": [
+        "US-033"
+      ]
     }
   ]
 }
