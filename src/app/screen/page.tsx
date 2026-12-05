@@ -88,7 +88,10 @@ export default function ScreenPage() {
       }
       const data = (await res.json()) as CardsApiResponse;
       if (state.repos.length === 0 && data.cards.length > 0) {
-        saveState(upsertReposInState(state, data.cards));
+        const seeded = upsertReposInState(state, data.cards);
+        saveState({ ...seeded, startedAt: seeded.startedAt ?? Date.now() });
+      } else if (!state.startedAt) {
+        saveState({ ...state, startedAt: Date.now() });
       }
       const effectiveTotal = Math.max(
         state.repos.length,

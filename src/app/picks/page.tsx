@@ -40,10 +40,21 @@ function formatDate(iso?: string | null): string {
   return iso.slice(0, 10);
 }
 
+function formatElapsed(startedAt: number | null, decidedCount: number): string {
+  const elapsedSec =
+    startedAt && startedAt > 0
+      ? Math.max(1, Math.floor((Date.now() - startedAt) / 1000))
+      : 1;
+  const minutes = Math.floor(elapsedSec / 60);
+  const seconds = elapsedSec % 60;
+  return `카드 ${decidedCount}장 · ${minutes}분 ${seconds}초 만에 선별`;
+}
+
 export default function PicksPage() {
   const router = useRouter();
   const [data, setData] = useState<PicksApiResponse | null>(null);
   const [taskTitle, setTaskTitle] = useState("");
+  const [elapsedLabel, setElapsedLabel] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -66,6 +77,9 @@ export default function PicksPage() {
         }
         const json = (await res.json()) as PicksApiResponse;
         setData(json);
+        setElapsedLabel(
+          formatElapsed(state.startedAt, json.stats.totalDecided)
+        );
       } catch {
         setError("네트워크 오류로 레퍼런스 덱을 불러오지 못했습니다.");
       } finally {
@@ -107,12 +121,13 @@ export default function PicksPage() {
     return [
       heading,
       "",
+      elapsedLabel ? `**선별 요약:** ${elapsedLabel}` : "",
       data.topKeywords.length > 0 ? `**키워드 프로필:** ${kwLine}` : "",
       "",
       ...tableHeader,
       ...rows,
     ]
-      .filter((line, idx) => idx !== 2 || line !== "")
+      .filter((line, idx) => (idx !== 2 && idx !== 3) || line !== "")
       .join("\n");
   };
 
@@ -164,7 +179,8 @@ export default function PicksPage() {
             <span className="text-emerald-400">({data.picks.length})</span>
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            총 {data.stats.totalDecided}장 검토 · 채택 {data.stats.yesCount}장
+            {elapsedLabel || `총 ${data.stats.totalDecided}장 검토`} · 채택{" "}
+            {data.stats.yesCount}장
           </p>
         </div>
 
